@@ -5,6 +5,8 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("sleep 2 && nm-applet --indicator &")
     hl.exec_cmd("sleep 2 && swayosd-server --style " .. os.getenv("HOME") .. "/.config/swayosd/style.css &")
     hl.exec_cmd("sleep 3 && hypridle &")
+    hl.exec_cmd("wl-paste --type text --watch cliphist store")
+    hl.exec_cmd("wl-paste --type image --watch cliphist store")
 end)
 
 package.path = package.path .. ";" .. os.getenv("HOME") .. "/.local/share/jzt/config/?.lua"

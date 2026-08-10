@@ -12,6 +12,7 @@ Item {
     property bool open: false
     property bool animating: false
     property int customWidth: 300
+    property int customHeight: 0
     property string ipcTarget: ""
     
     property Component popupContent: null
@@ -53,7 +54,7 @@ Item {
             id: internalRoot
             anchors.fill: parent
 
-            readonly property int popupHeight: loaderForContent.implicitHeight + 40
+            readonly property int popupHeight: basePopupRoot.customHeight != 0 ? basePopupRoot.customHeight : loaderForContent.implicitHeight + 40
 
             Component.onCompleted: {
                 container.y = -internalRoot.popupHeight;

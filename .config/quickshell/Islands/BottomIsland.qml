@@ -11,7 +11,7 @@ import Jozet.System 1.0
 Rectangle {
     property bool activeHover: false
     property real positionX: 0.0
-    property int mediaWidth: 200
+    property int mediaWidth: SystemManager.mediaHasPlayer ? 300 * scaleFactor : 0
 
     x: {
         if (activeHover){
@@ -107,6 +107,24 @@ Rectangle {
             }
             contentItem: Text {
                 text: wallpaperButton.text
+                color: Theme.color_a_text
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+            }
+        }
+        Button {
+            id: clipboardButton
+            text: "\uf0ea"
+            Layout.fillWidth: true
+            hoverEnabled: false
+            onClicked: {
+                openPopupButton('clipboardPopup')
+            }
+            background: Rectangle {
+                color: "transparent"
+            }
+            contentItem: Text {
+                text: clipboardButton.text
                 color: Theme.color_a_text
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter

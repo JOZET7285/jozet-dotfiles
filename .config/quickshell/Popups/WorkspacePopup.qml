@@ -11,14 +11,18 @@ import Jozet.System 1.0
 BasePopup {
     id: workspacesPopup
 
-    customWidth: 1580
-
     property var currentMonitor: {
         var screenName = modelData ? modelData.name : ""
         for (var i = 0; i < SystemManager.workspaces.length; i++) {
             if (SystemManager.workspaces[i].name === screenName) return SystemManager.workspaces[i]
         }
         return null
+    }
+
+    property int openWorkspaceCount: currentMonitor && currentMonitor.workspaces ? currentMonitor.workspaces.length : 0
+    customWidth: {
+        var cols = Math.max(2, Math.min(5, openWorkspaceCount))
+        return cols * 300 + (cols - 1) * 15 + 20
     }
     
     property string selectedWindowAddress: ""
@@ -33,7 +37,7 @@ BasePopup {
         return counts
     }
 
-    ipcTarget: "workspacePopup-" + (currentMonitor ? currentMonitor.name : "")
+    ipcTarget: "workspacePopup-" + currentMonitor.name
 
     onOpenChanged: if (open) selectedWindowAddress = ""
 
@@ -60,7 +64,7 @@ BasePopup {
             spacing: 10
 
             GridLayout {
-                columns: 5
+                columns: Math.max(2, Math.min(5, workspacesPopup.openWorkspaceCount))
                 rowSpacing: 15
                 columnSpacing: 15
                 
@@ -99,49 +103,49 @@ BasePopup {
                                 clip: true
                                 color: Theme.color_3
                                 radius: 12
+                                readonly property real wsScaleFactor: width / currentMonitor.width
+                                readonly property int wsMonitorX: currentMonitor.x
+                                readonly property int wsMonitorY: currentMonitor.y
 
-                            readonly property real wsScaleFactor: width / currentMonitor.width
-                            readonly property int wsMonitorX: currentMonitor.x
-                            readonly property int wsMonitorY: currentMonitor.y
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: workspacesPopup.onWorkspaceClicked(modelData.id)
+                                }
 
-                            MouseArea {
-                                anchors.fill: parent
-                                onClicked: workspacesPopup.onWorkspaceClicked(modelData.id)
-                            }
+                                Repeater {
+                                    model: modelData.apps
+                                    delegate: Rectangle {
+                                        color: Theme.color_1
+                                        radius: 8
+                                        z: isSelected ? 100 : 0
 
-                            Repeater {
-                                model: modelData.apps
-                                delegate: Rectangle {
-                                    color: Theme.color_1
-                                    radius: 8
-                                    z: isSelected ? 100 : 0
+                                        x: (modelData.x - workspaceRepresent.wsMonitorX) * workspaceRepresent.wsScaleFactor
+                                        y: (modelData.y - workspaceRepresent.wsMonitorY) * workspaceRepresent.wsScaleFactor
+                                        
+                                        width: modelData.w * workspaceRepresent.wsScaleFactor
+                                        height: modelData.h * workspaceRepresent.wsScaleFactor
 
-                                    x: (modelData.x - workspaceRepresent.wsMonitorX) * workspaceRepresent.wsScaleFactor
-                                    y: (modelData.y - workspaceRepresent.wsMonitorY) * workspaceRepresent.wsScaleFactor
-                                    
-                                    width: modelData.w * workspaceRepresent.wsScaleFactor
-                                    height: modelData.h * workspaceRepresent.wsScaleFactor
+                                        property string windowAddress: modelData.address
+                                        property bool isSelected: workspacesPopup.selectedWindowAddress === windowAddress
 
-                                    property string windowAddress: modelData.address
-                                    property bool isSelected: workspacesPopup.selectedWindowAddress === windowAddress
+                                        border.width: isSelected ? 2 : 0
+                                        border.color: isSelected ? Theme.color_a_text : "transparent"
+                                        
+                                        Behavior on border.color { ColorAnimation { duration: 150 } }
+                                        Behavior on border.width { NumberAnimation { duration: 150 } }
 
-                                    border.width: isSelected ? 2 : 0
-                                    border.color: isSelected ? Theme.color_a_text : "transparent"
-                                    
-                                    Behavior on border.color { ColorAnimation { duration: 150 } }
-                                    Behavior on border.width { NumberAnimation { duration: 150 } }
+                                        Text {
+                                            id: titleApp
+                                            anchors.centerIn: parent
+                                            text: modelData.class
+                                            color: Theme.text_color
+                                            font.pixelSize: 13 
+                                        }
 
-                                    Text {
-                                        id: titleApp
-                                        anchors.centerIn: parent
-                                        text: modelData.class
-                                        color: Theme.text_color
-                                        font.pixelSize: 13 
-                                    }
-
-                                    MouseArea {
-                                        anchors.fill: parent
-                                        onClicked: workspacesPopup.selectWindow(windowAddress)
+                                        MouseArea {
+                                            anchors.fill: parent
+                                            onClicked: workspacesPopup.selectWindow(windowAddress)
+                                        }
                                     }
                                 }
                             }
@@ -149,11 +153,11 @@ BasePopup {
                     }
                 }
             }
-        }
             RowLayout {
                 Layout.fillWidth: true
                 Layout.topMargin: 10
                 spacing: 15
+                Layout.alignment: Qt.AlignHCenter
 
                 Row {
                     spacing: 10
@@ -202,8 +206,8 @@ BasePopup {
                     radius: 1
                 }
 
-                Flow {
-                    Layout.fillWidth: true
+                Row {
+                    Layout.alignment: Qt.AlignHCenter
                     spacing: 10
                     
                     Repeater {

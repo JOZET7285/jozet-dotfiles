@@ -23,8 +23,8 @@ Rectangle {
     property string currentMonitor: modelData.name
 
     width: (activePopup && (activePopup.open || activePopup.animating))
-        ? Math.max(leftRowLayoutId.implicitWidth + 80, activePopup.width)
-        : leftRowLayoutId.implicitWidth + 30
+        ? Math.max(leftRowLayoutId.implicitWidth + 50, activePopup.width)
+        : leftRowLayoutId.implicitWidth + 10
     height: ((activePopup && (activePopup.open || activePopup.animating))
         ? 38 + activePopup.height
         : 38 * scaleFactor )

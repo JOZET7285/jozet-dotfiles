@@ -20,14 +20,12 @@ void BluetoothReader::scan(bool start) {
 }
 
 void BluetoothReader::connectDevice(const QString &address) {
-    // Intentar detener el scan (ignore si falla)
     QProcess *stopScanProcess = new QProcess();
     stopScanProcess->setProcessChannelMode(QProcess::MergedChannels);
     stopScanProcess->start("bluetoothctl", {"scan", "off"});
     stopScanProcess->waitForFinished(1000);
     stopScanProcess->deleteLater();
     
-    // Esperar un poco para que se complete el stop scan
     QTimer::singleShot(300, this, [this, address]() {
         QProcess *connectProcess = new QProcess(this);
         connectProcess->setProcessChannelMode(QProcess::MergedChannels);
@@ -43,10 +41,8 @@ void BluetoothReader::connectDevice(const QString &address) {
                 qDebug() << "Bluetooth connect warning:" << output;
             }
             
-            // Esperar a que se establezca la conexión completamente
             QTimer::singleShot(2000, this, [this]() {
                 updateDevices();
-                // Reanudar scan
                 QProcess::startDetached("bluetoothctl", {"scan", "on"});
             });
             

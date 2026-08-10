@@ -53,7 +53,7 @@ PanelWindow {
 
     property var popupTopList: [leftLand.popups, rightLand.popups]
     property var popupList: [diskPopup, ramPopup, cpuPopup, tempPopup, todayPopup, settingsPopup, workspacesPopup] 
-    property var popupBottomList: [agendPopup, wallpaperSelector, eventPopup, notificationPopup]
+    property var popupBottomList: [agendPopup, wallpaperSelector, eventPopup, notificationPopup, clipboardPopup]
     property bool bottomPopupsOpened: (agendPopup.open || agendPopup.animating || 
                                        wallpaperSelector.open || wallpaperSelector.animating || 
                                        eventPopup.open || eventPopup.animating || 
@@ -127,6 +127,7 @@ PanelWindow {
         Region { item: (workspacesPopup.open || workspacesPopup.animating) ? workspacesPopup : null }
         Region { item: (agendPopup.open || agendPopup.animating) ? agendPopup : null }
         Region { item: (eventPopup.open || eventPopup.animating) ? eventPopup : null }
+        Region { item: (clipboardPopup.open || clipboardPopup.animating) ? clipboardPopup : null }
         Region { item: (notificationPopup.open || notificationPopup.animating) ? notificationPopup : null }
         Region { item: (settingsPopup.open || settingsPopup.animating) ? settingsPopup : null }
         Region { item: notificationToast }
@@ -328,6 +329,12 @@ PanelWindow {
                 anchors.bottom: parent.bottom
                 anchors.right: parent.right
                 anchors.rightMargin: 15
+                onOpenChanged: rootUISys.closeOtherBottomPopups(this)
+            }
+            ClipboardPopup {
+                id: clipboardPopup
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
                 onOpenChanged: rootUISys.closeOtherBottomPopups(this)
             }
         }

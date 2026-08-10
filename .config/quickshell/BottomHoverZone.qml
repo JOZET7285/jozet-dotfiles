@@ -80,7 +80,7 @@ PanelWindow {
             hoverEnabled: true
             onEntered: {
                 bottomLand.positionX = mouseX 
-                hoverZone.height = 20
+                hoverZone.height = 30
             }
             onExited: {
                 hoverZone.height = 5
@@ -104,13 +104,11 @@ PanelWindow {
                 bottomMargin: floatingMode ? 2 : -2
             }
             width: activeHover ? 250 * scaleFactor : parent.width - mediaIsland.width
-            mediaWidth: SystemManager.mediaHasPlayer ? 200 : 0
             Behavior on width { NumberAnimation { duration: 200 } }
         }
         MultimediaIsland {
             id: mediaIsland
             activeHover: hoverMediaZone.containsMouse
-            visible: SystemManager.mediaHasPlayer
             anchors {
                 right: parent.right
                 bottom: parent.bottom

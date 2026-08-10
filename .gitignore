@@ -1,3 +1,4 @@
 .config/quickshell/wallpapers/
 backend/build/
 .config/quickshell/Assets/
+*/.vscode
