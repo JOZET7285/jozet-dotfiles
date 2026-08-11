@@ -94,6 +94,22 @@ SystemManager::SystemManager(QObject *parent) : QObject(parent)
         emit mediaPositionChanged();
     });
 
+    connect(&m_alarmsManager, &AlarmManager::alarmsChanged, this, [this]() {
+        emit alarmsChanged();
+    });
+
+    connect(&m_chronoManager, &ChronometerManager::chronoChanged, this, [this]() {
+        emit chronoChanged();
+    });
+
+    connect(&m_chronoManager, &ChronometerManager::chronoLapsChanged, this, [this]() {
+        emit chronoLapsChanged();
+    });
+
+    connect(&m_timerManager, &TimerManager::timerChanged, this, [this]() {
+        emit timerChanged();
+    });
+
     m_hyprlandWriter = new HyprlandWriter(&m_settingsReader, &m_matugenReader, this);
 
     QTimer::singleShot(0, this, [this]() {
@@ -761,6 +777,28 @@ void SystemManager::setDoNotDisturb(bool dnd)
 void SystemManager::closeNotification(uint id)
 {
     m_notifyReader.CloseNotification(id);
+}
+
+// ALARMS
+// ------------------------------------------------------------
+void SystemManager::addAlarm(const QVariant &id, const QVariant &hour, const QVariant &minute, const QVariant &days, const QVariant &repeat)
+{
+    m_alarmsManager.addAlarm(id, hour, minute, days, repeat);
+}
+
+void SystemManager::removeAlarm(const QVariant &id)
+{
+    m_alarmsManager.removeAlarm(id);
+}
+
+void SystemManager::toggleAlarm(const QVariant &id, const QVariant &on)
+{
+    m_alarmsManager.toggleAlarm(id, on);
+}
+
+void SystemManager::editAlarm(const QVariant &id, const QVariant &hour, const QVariant &minute, const QVariant &days, const QVariant &repeat)
+{
+    m_alarmsManager.editAlarm(id, hour, minute, days, repeat);
 }
 
 // Monitors

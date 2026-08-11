@@ -31,6 +31,9 @@
 #include "Readers/NotifyReader.h"
 #include "Readers/CursorReader.h"
 #include "Readers/MediaReader.h"
+#include "Readers/AlarmManager.h"
+#include "Readers/ChronometerManager.h"
+#include "Readers/TimerManager.h"
 
 namespace jozet {
 
@@ -120,6 +123,19 @@ class SystemManager : public QObject
     Q_PROPERTY(bool mediaHasPlayer READ mediaHasPlayer NOTIFY mediaChanged)
     Q_PROPERTY(qint64 mediaPositionUs READ mediaPositionUs NOTIFY mediaPositionChanged)
     Q_PROPERTY(qint64 mediaLengthUs READ mediaLengthUs NOTIFY mediaChanged)
+
+    // ALARMS -----------------------------------------------------
+    Q_PROPERTY(QVariantList alarmsList READ getAlarms NOTIFY alarmsChanged)
+
+    // CHRONOMETER -------------------------------------------------
+    Q_PROPERTY(bool chronoRunning READ chronoRunning NOTIFY chronoChanged)
+    Q_PROPERTY(qint64 chronoElapsedMs READ chronoElapsedMs NOTIFY chronoChanged)
+    Q_PROPERTY(QVariantList chronoLaps READ chronoLaps NOTIFY chronoLapsChanged)
+
+    // TIMER -------------------------------------------------------
+    Q_PROPERTY(bool timerRunning READ timerRunning NOTIFY timerChanged)
+    Q_PROPERTY(qint64 timerRemainingMs READ timerRemainingMs NOTIFY timerChanged)
+    Q_PROPERTY(bool timerFinished READ timerFinished NOTIFY timerChanged)
 
 public:
     explicit SystemManager(QObject *parent = nullptr);
@@ -267,6 +283,33 @@ public:
     Q_INVOKABLE void mediaNext() { m_mediaReader.next(); }
     Q_INVOKABLE void mediaPrevious() { m_mediaReader.previous(); }
 
+    // ALARMS -------------------------------------------------------
+    Q_INVOKABLE QVariantList getAlarms() const { return m_alarmsManager.alarmsList(); }
+    Q_INVOKABLE void addAlarm(const QVariant &id, const QVariant &hour, const QVariant &minute, const QVariant &days, const QVariant &repeat);
+    Q_INVOKABLE void removeAlarm(const QVariant &id);
+    Q_INVOKABLE void toggleAlarm(const QVariant &id, const QVariant &on);
+    Q_INVOKABLE void editAlarm(const QVariant &id, const QVariant &hour, const QVariant &minute, const QVariant &days, const QVariant &repeat);
+
+    // CHRONOMETER ---------------------------------------------------
+    bool chronoRunning() const { return m_chronoManager.isRunning(); }
+    qint64 chronoElapsedMs() const { return m_chronoManager.elapsedMs(); }
+    QVariantList chronoLaps() const { return m_chronoManager.laps(); }
+    Q_INVOKABLE void chronoStart() { m_chronoManager.chronoStart(); }
+    Q_INVOKABLE void chronoPause() { m_chronoManager.chronoPause(); }
+    Q_INVOKABLE void chronoToggle() { m_chronoManager.chronoToggle(); }
+    Q_INVOKABLE void chronoReset() { m_chronoManager.chronoReset(); }
+    Q_INVOKABLE void chronoLap() { m_chronoManager.chronoLap(); }
+
+    // TIMER ---------------------------------------------------------
+    bool timerRunning() const { return m_timerManager.isRunning(); }
+    qint64 timerRemainingMs() const { return m_timerManager.remainingMs(); }
+    bool timerFinished() const { return m_timerManager.isFinished(); }
+    Q_INVOKABLE void timerSet(int ms) { m_timerManager.timerSet(ms); }
+    Q_INVOKABLE void timerStart() { m_timerManager.timerStart(); }
+    Q_INVOKABLE void timerPause() { m_timerManager.timerPause(); }
+    Q_INVOKABLE void timerToggle() { m_timerManager.timerToggle(); }
+    Q_INVOKABLE void timerReset() { m_timerManager.timerReset(); }
+
     // MONITORS --------------------------------------------------
     Q_INVOKABLE QString getMonitorsJson();
     Q_INVOKABLE void applyMonitorConfig(const QString &name, const QString &resolution, const QString &rate, int transform, double scale);
@@ -307,6 +350,10 @@ signals:
     void availableCursorsChanged();
     void mediaChanged();
     void mediaPositionChanged();
+    void alarmsChanged();
+    void chronoChanged();
+    void chronoLapsChanged();
+    void timerChanged();
 
 private slots:
     void update();
@@ -336,6 +383,9 @@ private:
     MediaReader m_mediaReader;
     QFileSystemWatcher *m_brightnessWatcher = nullptr;
     QString m_backlightPath;
+    AlarmManager m_alarmsManager;
+    ChronometerManager m_chronoManager;
+    TimerManager m_timerManager;
 
     // RAM ------------------------------------------------
     QVariantMap m_ramInfo;

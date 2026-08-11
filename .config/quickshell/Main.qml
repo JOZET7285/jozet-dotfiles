@@ -53,11 +53,13 @@ PanelWindow {
 
     property var popupTopList: [leftLand.popups, rightLand.popups]
     property var popupList: [diskPopup, ramPopup, cpuPopup, tempPopup, todayPopup, settingsPopup, workspacesPopup] 
-    property var popupBottomList: [agendPopup, wallpaperSelector, eventPopup, notificationPopup, clipboardPopup]
+    property var popupBottomList: [agendPopup, wallpaperSelector, eventPopup, notificationPopup, clipboardPopup, clockPopup]
     property bool bottomPopupsOpened: (agendPopup.open || agendPopup.animating || 
                                        wallpaperSelector.open || wallpaperSelector.animating || 
                                        eventPopup.open || eventPopup.animating || 
-                                       notificationPopup.open || notificationPopup.animating)
+                                       notificationPopup.open || notificationPopup.animating ||
+                                       clipboardPopup.open || clipboardPopup.animating || 
+                                       clockPopup.open || clockPopup.animating)
 
     property bool anyPopupOpen: {
         for (let i = 0; i < popupList.length; i++) {
@@ -128,6 +130,7 @@ PanelWindow {
         Region { item: (agendPopup.open || agendPopup.animating) ? agendPopup : null }
         Region { item: (eventPopup.open || eventPopup.animating) ? eventPopup : null }
         Region { item: (clipboardPopup.open || clipboardPopup.animating) ? clipboardPopup : null }
+        Region { item: (clockPopup.open || clockPopup.animating) ? clockPopup : null }
         Region { item: (notificationPopup.open || notificationPopup.animating) ? notificationPopup : null }
         Region { item: (settingsPopup.open || settingsPopup.animating) ? settingsPopup : null }
         Region { item: notificationToast }
@@ -333,6 +336,12 @@ PanelWindow {
             }
             ClipboardPopup {
                 id: clipboardPopup
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                onOpenChanged: rootUISys.closeOtherBottomPopups(this)
+            }
+            ClockPopup {
+                id: clockPopup
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
                 onOpenChanged: rootUISys.closeOtherBottomPopups(this)

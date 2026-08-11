@@ -37,7 +37,7 @@ BasePopup {
         return counts
     }
 
-    ipcTarget: "workspacePopup-" + currentMonitor.name
+    ipcTarget: "workspacePopup-" + (currentMonitor ? currentMonitor.name : "")
 
     onOpenChanged: if (open) selectedWindowAddress = ""
 

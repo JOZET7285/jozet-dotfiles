@@ -80,6 +80,7 @@ Rectangle {
     }
 
      function openPopupButton(popup) {
+        if (!Hyprland.focusedMonitor) return;
         qsIpcCmd.running = false; 
         qsIpcCmd.command = ["qs", "ipc", "call", `${popup}-${Hyprland.focusedMonitor.name}`, "toggle"];
         qsIpcCmd.running = true;
@@ -107,6 +108,23 @@ Rectangle {
             }
             contentItem: Text {
                 text: wallpaperButton.text
+                color: Theme.color_a_text
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+            }
+        }
+        Button {
+            id: clockButton
+            Layout.fillWidth: true
+            hoverEnabled: false
+            onClicked: {
+                openPopupButton('clockPopup') 
+            }
+            background: Rectangle {
+                color: "transparent"
+            }
+            contentItem: Text {
+                text: "\uf017"
                 color: Theme.color_a_text
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter

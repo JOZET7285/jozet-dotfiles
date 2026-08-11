@@ -58,6 +58,12 @@ qt6_add_qml_module(JozetPlugin
         System/Readers/CursorReader.h
         System/Readers/MediaReader.cpp
         System/Readers/MediaReader.h
+        System/Readers/AlarmManager.cpp
+        System/Readers/AlarmManager.h
+        System/Readers/ChronometerManager.cpp
+        System/Readers/ChronometerManager.h
+        System/Readers/TimerManager.cpp
+        System/Readers/TimerManager.h
 )
 target_include_directories(JozetPlugin PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
