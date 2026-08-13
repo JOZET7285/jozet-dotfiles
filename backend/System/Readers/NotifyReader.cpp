@@ -23,6 +23,14 @@ uint NotifyReader::Notify(const QString &app_name, uint replaces_id, const QStri
 {
     uint id = (replaces_id == 0) ? m_nextId++ : replaces_id;
 
+    QVariantList parsedActions;
+    for (int i = 0; i < actions.size() - 1; i += 2) {
+        QVariantMap actionMap;
+        actionMap["key"] = actions[i];
+        actionMap["label"] = actions[i + 1];
+        parsedActions.append(actionMap);
+    }
+
     QVariantMap notif;
     notif["id"] = id;
     notif["appName"] = app_name;
@@ -30,16 +38,15 @@ uint NotifyReader::Notify(const QString &app_name, uint replaces_id, const QStri
     notif["summary"] = summary;
     notif["body"] = body;
     notif["expireTimeout"] = expire_timeout;
-    notif["actions"] = actions; 
+    notif["actions"] = parsedActions;
 
     emit notificationReceived(notif);
 
     return id;
 }
-
 void NotifyReader::CloseNotification(uint id)
 {
-    emit notificationClosed(id, 2); // NotificationDismissedByUser
+    emit notificationClosed(id, 2);
 }
 
 QStringList NotifyReader::GetCapabilities()

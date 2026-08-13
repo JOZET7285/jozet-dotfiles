@@ -200,14 +200,14 @@ Rectangle {
             }
             
             Rectangle {
-                width: 8
-                height: 8
-                radius: 4
+                width: 4
+                height: 4
+                radius: 2
                 color: Theme.color_a_text                
                 anchors.top: parent.top
                 anchors.right: parent.right
-                anchors.topMargin: 4
-                anchors.rightMargin: 4
+                anchors.topMargin: 0
+                anchors.rightMargin: 0
                 visible: notificationModel.count > 0
             }
         }

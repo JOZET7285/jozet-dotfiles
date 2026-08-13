@@ -7,10 +7,13 @@ import Quickshell.Io
 import "../../Components"
 
 Rectangle {
+    id: inputDevice
     Layout.fillWidth: true
-    Layout.fillHeight: true
+    Layout.preferredHeight: 120
     color: Theme.color_2
-    radius: 15
+    radius: 10
+
+    property var defaultInput: SystemManager.inputDeviceInfo
 
     ColumnLayout {
         anchors.fill: parent
@@ -18,7 +21,7 @@ Rectangle {
         spacing: 8
 
         Text {
-            text: "Entrada"
+            text: "Input"
             color: Theme.text_color
             font.pixelSize: 12
             font.bold: true
@@ -32,7 +35,7 @@ Rectangle {
             radius: 8
 
             Text {
-                text: inputDevice.description ? inputDevice.description : "Ningún dispositivo"
+                text: defaultInput.description ? defaultInput.description : "Without devices"
                 color: Theme.text_color
                 font.pixelSize: 11
                 anchors.centerIn: parent
@@ -44,8 +47,8 @@ Rectangle {
             Layout.fillWidth: true
             from: 0
             to: 100
-            value: inputDevice ? inputDevice.volume : 0
-            onMoved: SystemManager.setPlaybackVolume(Math.round(value))
+            value: defaultInput ? defaultInput.volume : 0
+            onMoved: SystemManager.setInputVolume(Math.round(value))
 
             background: Rectangle {
                 implicitWidth: 200
@@ -74,7 +77,7 @@ Rectangle {
         }
 
         Text {
-            text: inputDevice ? inputDevice.volume + "%" : "0%"
+            text: defaultInput ? defaultInput.volume + "%" : "0%"            
             color: Theme.text_color
             font.pixelSize: 10
             Layout.alignment: Qt.AlignHCenter

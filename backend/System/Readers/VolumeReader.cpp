@@ -148,8 +148,9 @@ void VolumeReader::fetchSinkInputs() {
             PlayingApp app;
             app.name = appName;
             app.media = props["media.name"].toString();
+            if (app.media.isEmpty() || app.media == "") app.media = "Multimedia";
             app.icon = getApplicationIcon(appName);
-            app.pid = (uint32_t)props["application.process.id"].toString().toUInt();
+            app.pid = (uint32_t)obj["index"].toInt();
             app.isMuted = obj["mute"].toBool();
 
             QJsonObject volumeObj = obj["volume"].toObject();

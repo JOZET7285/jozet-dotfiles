@@ -1,10 +1,12 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import "../Components/"
+import Jozet.System 1.0
 
 Item {
     id: basePopupRoot
@@ -14,6 +16,14 @@ Item {
     property int customWidth: 300
     property int customHeight: 0
     property string ipcTarget: ""
+    property bool shadows: SystemManager.getSetting("theme.panel.shadows") === true
+
+    Connections {
+        target: SystemManager
+        function onRiceSettingsChanged(){
+            basePopupRoot.shadows = SystemManager.getSetting("theme.panel.shadows") === true
+        }
+    }
     
     property Component popupContent: null
 
@@ -77,6 +87,15 @@ Item {
                 border {
                     color: Theme.color_3_solid
                     width: 1
+                }
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                    shadowEnabled: basePopupRoot.shadows
+                    shadowBlur: 0.7
+                    shadowColor: Theme.dark_1
+                    shadowVerticalOffset: 7
+                    shadowHorizontalOffset: 0
+                    shadowScale: 1.015
                 }
                 
                 Loader {

@@ -4,83 +4,148 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import "../../Components/"
 
-GridLayout {
-    id: gridContainer
-    Layout.fillWidth: true
-    Layout.preferredHeight: Math.min(gridRows * 60 + (gridRows - 1) * 10, 200)
-    Layout.maximumHeight: 200
+Item {
+    id: availableList
+    Layout.preferredHeight: heightItem
+    Layout.fillHeight: true
+    
+    property var listDevices: SystemManager.availableBluetoothDevices
+    property var availableModel: listDevices.filter(d => !d.connected)
+    
+    readonly property int count: availableModel.length
+    property int heightItem: Math.max(Math.min(count * 55, 230), 60)
+    property string connectingAddress: ""
 
-    columns: 3
-    columnSpacing: 10
-    rowSpacing: 10
-    clip: true
+    Connections {
+        target: SystemManager
+        function onBluetoothChanged() { listDevices = SystemManager.availableBluetoothDevices }
+    }
 
-    readonly property var availableList: SystemManager.availableBluetoothDevices.filter(d => !d.connected)
-    readonly property int count: Math.min(availableList.length, 9)
-    readonly property int gridRows: Math.ceil(count / 3)
+    Timer {
+        id: connectionTimeout
+        interval: 7000
+        repeat: false
+        onTriggered: {
+            availableList.connectingAddress = ""
+        }
+    } 
 
-    Repeater {
-        model: gridContainer.count
+    Text {
+        visible: availableList.count === 0
+        text: "No devices available"
+        color: Theme.light_4
+        font.italic: true
+        anchors.centerIn: parent 
+    }
+    
+    ListView {
+        id: listView
+        anchors.fill: parent
+        clip: true
+        model: availableList.availableModel
+        spacing: 5
 
+        ScrollBar.vertical: ScrollBar {
+            policy: ScrollBar.AsNeeded
+        }
+    
         delegate: Button {
-            property var device: gridContainer.availableList[index]
-            property bool isConnecting: bluetoothPopup.connectingAddress === device.address
+            property var device: modelData
+            property bool isConnecting: availableList.connectingAddress === device.address
+            property bool isPaired: device.paired
 
-            Layout.fillWidth: true
-            Layout.preferredHeight: 50
-            Layout.minimumWidth: 80
-            enabled: !isConnecting && bluetoothPopup.connectingAddress === ""
+            width: listView.width - 15 
+            height: 50
+            enabled: !isConnecting && availableList.connectingAddress === ""
 
-            contentItem: Column {
-                anchors.centerIn: parent
+            contentItem: RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 10
+                anchors.rightMargin: 10
                 spacing: 4
 
-                Text {
-                    text: isConnecting ? "Connecting..." : (device.name || "Unknown")
-                    color: Theme.text_color
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                    wrapMode: Text.Wrap
-                    maximumLineCount: 2
-                    width: parent.width
-                    elide: Text.ElideRight
-                    font.pointSize: 9
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 2
+                    RowLayout {
+                        Rectangle {
+                            visible: isPaired
+                            Layout.preferredHeight: 6
+                            Layout.preferredWidth: 6
+                            color: Theme.color_a_text
+                            radius: 3
+                        }
+
+                        Text {
+                            id: deviceName
+                            Layout.fillWidth: true
+                            text: isConnecting ? "Connecting..." : (device.name || "Unknown")
+                            color: isPaired ? Theme.color_a_text : Theme.text_color
+                            wrapMode: Text.Wrap
+                            font.bold: true
+                            maximumLineCount: 2
+                            width: parent.width
+                            elide: Text.ElideRight
+                            font.pixelSize: 12
+                        }
+                    }
+                    
+                    Text {
+                        text: device.address
+                        color: Theme.text_color_secondary
+                        font.pixelSize: 10
+                    }
                 }
 
                 BusyIndicator {
                     visible: isConnecting
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    width: 20
-                    height: 20
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.preferredWidth: 20
+                    Layout.preferredHeight: 20
+                }
+                
+                Rectangle {
+                    visible: !isConnecting && isPaired
+                    Layout.preferredWidth: 30
+                    Layout.preferredHeight: 30
+                    Layout.alignment: Qt.AlignRight
+                    color: dispairBtn.containsMouse ? Theme.color_r_solid : Theme.color_3_solid
+                    radius: 4
+                    Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.InOutQuad } }
+                    
+                    Text {
+                        text: "✕"
+                        color: Theme.text_color
+                        anchors.centerIn: parent
+                    }
+                    MouseArea {
+                        id: dispairBtn
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onClicked: {
+                            SystemManager.forgetBluetooth(modelData.address)
+                        }
+                    }
                 }
             }
 
             background: Rectangle {
-                color: isConnecting ? Theme.color_b : 
+                color: isConnecting ? Theme.color_a_text : 
                     (parent.down ? Theme.color_2 : 
-                    (parent.hovered ? Theme.color_3 : Theme.color_1_solid))
-                border.color: isConnecting ? Theme.color_b : Theme.light_3
+                    (parent.hovered ? Theme.color_3 : Theme.color_2))
+                border.color: isConnecting ? Theme.color_a_text : Theme.color_1
                 border.width: isConnecting ? 2 : 1
-                radius: 10
+                radius: 8
                 opacity: enabled ? 1.0 : 0.5
             }
 
             onClicked: {
                 if (!isConnecting) {
-                    bluetoothPopup.connectingAddress = device.address
+                    availableList.connectingAddress = device.address
                     SystemManager.connectBluetooth(device.address)
                     connectionTimeout.start()
                 }
             }
         }
-    }
-
-    Text {
-        visible: gridContainer.count === 0
-        text: "No devices availables"
-        color: Theme.light_4
-        font.italic: true
-        Layout.columnSpan: 3
-        Layout.alignment: Qt.AlignHCenter
     }
 }

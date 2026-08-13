@@ -34,6 +34,7 @@
 #include "Readers/AlarmManager.h"
 #include "Readers/ChronometerManager.h"
 #include "Readers/TimerManager.h"
+#include "Readers/EnergyReader.h"
 
 namespace jozet {
 
@@ -85,8 +86,8 @@ class SystemManager : public QObject
     Q_PROPERTY(bool isVolumeReady READ isVolumeReady NOTIFY volumeChanged)
 
     // POWER ---------------------------------------------------------------------------------
-    Q_PROPERTY(int batteryCapacity READ batteryCapacity NOTIFY batteryCapacityChanged)
-    Q_PROPERTY(QString batteryStatus READ batteryStatus NOTIFY batteryStatusChanged)
+    Q_PROPERTY(QVariantMap batteryInfo READ batteryInfo NOTIFY batteryChanged)
+
     Q_PROPERTY(int brightness READ brightness NOTIFY brightnessChanged)
     Q_PROPERTY(QString powerProfile READ powerProfile NOTIFY powerProfileChanged)
 
@@ -187,6 +188,9 @@ public:
     Q_INVOKABLE void scanNetworks();
     Q_INVOKABLE void connectToNetwork(const QString &ssid, const QString &password, const bool &saved);
 
+    // ENERGY -----------------------------------------------------------------------------------------
+    QVariantMap batteryInfo() const { return m_energyReader.batteryInfo(); }
+
     // BLUETOOTH -----------------------------------------------
     QVariantList availableBluetoothDevices() const { return m_bluetoothReader.availableDevices(); }
 
@@ -217,8 +221,6 @@ public:
     Q_INVOKABLE void setDefaultInputDevice(uint32_t index);
 
     // POWER -----------------------------------------------
-    int batteryCapacity() const { return m_batteryCapacity; }
-    QString batteryStatus() const { return m_batteryStatus; }
     int brightness() const { return m_brightness; }
     QString powerProfile() const;
 
@@ -268,6 +270,7 @@ public:
     bool doNotDisturb() const;
     void setDoNotDisturb(bool dnd);
     Q_INVOKABLE void closeNotification(uint id);
+    Q_INVOKABLE void invokeNotificationAction(uint id, const QString &actionKey);
 
     // MEDIA -------------------------------------------------------
     QString mediaTitle() const { return m_mediaReader.title(); }
@@ -330,10 +333,9 @@ signals:
     void homeFoldersUsageChanged();
     void maintenanceInfoChanged();
     void networkChanged();
+    void batteryChanged();
     void bluetoothChanged();
     void volumeChanged();
-    void batteryCapacityChanged();
-    void batteryStatusChanged();
     void brightnessChanged();
     void powerProfileChanged();
     void weatherChanged();
@@ -369,6 +371,7 @@ private:
     DiskReader m_diskReader;
     TempReader m_tempReader;
     NetworkReader m_networkReader;
+    EnergyReader m_energyReader;
     BluetoothReader m_bluetoothReader;
     VolumeReader m_volumeReader;
     HyprlandReader m_hyprlandReader;
@@ -409,8 +412,6 @@ private:
 
     // POWER -----------------------------------------------
     QString m_powerProfile = "balanced";
-    int m_batteryCapacity = 0;
-    QString m_batteryStatus = "Unknown";
     int m_brightness = 0;
 
     // WEATHER ------------------------------------
@@ -433,7 +434,6 @@ private:
     
     // HELPERS --------------------------------------------
     void updateCpu();
-    void updateBattery();
     void updateBrightness();
     void updatePowerProfile();
     PamAuthenticator m_pamAuth;

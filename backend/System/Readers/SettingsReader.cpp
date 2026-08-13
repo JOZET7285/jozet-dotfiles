@@ -84,7 +84,8 @@ static const QVariantMap DEFAULTS = {
             {"floating", false},
             {"shiny_edge", false},
             {"rounded_corners", true},
-            {"always_visible_monitoring", false}
+            {"always_visible_monitoring", false},
+            {"shadows", true}
         }},
         {"wallpaper_path", "~/.local/share/jzt/wallpapers/"},
         {"font", "JetBrains Mono"},

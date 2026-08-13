@@ -6,12 +6,17 @@ import Quickshell
 import Quickshell.Io
 import Qt5Compat.GraphicalEffects
 import "../../Components"
-import "../../Components"
+
 RowLayout {
+    id: energyModule
     Layout.fillWidth: true
     Layout.fillHeight: false
     Layout.preferredHeight: 100
     spacing: 8
+
+    property var batteryInfo: SystemManager.batteryInfo
+    property int capacity: batteryInfo.percentage
+    property string status: batteryInfo.status
 
     Item {
         id: batteryCircle
@@ -20,15 +25,12 @@ RowLayout {
         Layout.fillHeight: false
         Layout.fillWidth: false
 
-        property int capacity: SystemManager.batteryCapacity
-        property string status: SystemManager.batteryStatus
-
         property color fillColor: {
-            if (status === "Charging") return Theme.color_g;
-            if (status === "Full") return Theme.color_b;
-            if (capacity > 90) return Theme.color_b;
-            if (capacity > 60) return Theme.color_y;
-            if (capacity > 30) return Theme.color_o;
+            if (energyModule.status === "Charging") return Theme.color_g;
+            if (energyModule.status === "Full") return Theme.color_b;
+            if (energyModule.capacity > 90) return Theme.color_b;
+            if (energyModule.capacity > 60) return Theme.color_y;
+            if (energyModule.capacity > 30) return Theme.color_o;
             return Theme.color_r;
         }
 
@@ -105,18 +107,18 @@ RowLayout {
                     Layout.fillWidth: true
                 }
                 Text {
-                    text: SystemManager.batteryCapacity + "% - " + SystemManager.batteryStatus
+                    text: capacity + "% - " + status
                     color: {
-                        if(SystemManager.batteryStatus === "Charging") return Theme.color_g_text
-                        else if (SystemManager.batteryStatus === "Full") return Theme.color_a_text
+                        if(status === "Charging") return Theme.color_g_text
+                        else if (status === "Full") return Theme.color_a_text
                         else{
-                            if (SystemManager.batteryCapacity > 90) return Theme.text_color
-                            if (SystemManager.batteryCapacity > 60) return Theme.color_y_text
-                            if (SystemManager.batteryCapacity > 30) return Theme.color_o_text
+                            if (capacity > 90) return Theme.text_color
+                            if (capacity > 60) return Theme.color_y_text
+                            if (capacity > 30) return Theme.color_o_text
                             return Theme.color_r_text
                         }
                     }
-                    font.pixelSize: 10
+                    font.pixelSize: 11
                     Layout.fillWidth: true
                     font.bold: true
                 }
@@ -128,9 +130,9 @@ RowLayout {
                     Layout.fillWidth: true
                 }
                 Text {
-                    text: "1h 30m"
-                    color: Theme.color_g_text
-                    font.pixelSize: 10
+                    text: batteryInfo.timeRemaining
+                    color: Theme.color_a_text
+                    font.pixelSize: 11
                     Layout.fillWidth: true
                     font.bold: true
                 }
@@ -163,7 +165,7 @@ RowLayout {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: "click to change"
                         font.pixelSize: 10 
-                        color: Theme.text_color_secondary
+                        color: Theme.dark_1
                     }
                 }
                 MouseArea {

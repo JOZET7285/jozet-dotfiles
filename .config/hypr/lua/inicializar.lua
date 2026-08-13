@@ -7,6 +7,7 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("sleep 3 && hypridle &")
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
+    hl.exec_cmd("blueman-applet")
 end)
 
 package.path = package.path .. ";" .. os.getenv("HOME") .. "/.local/share/jzt/config/?.lua"

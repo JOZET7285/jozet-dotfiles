@@ -9,27 +9,28 @@ import "../../Components/"
 
 Component {
     id: generalThemeSection
-    
+
     ScrollView {
         property real panelSize: parseFloat(SystemManager.getSetting("theme.panel.size")) || 1.0
 
         id: control
         padding: 5 
         clip: true
+
+        function regenerateMatugen(mode) {
+            var wallpaper = SystemManager.getSetting("theme.wallpaper_path")
+            if (!wallpaper) return
+
+            runMatugen.command = ["sh", "-c",
+                "matugen image '" + wallpaper + "' -m " + mode + " -j hex --prefer darkness 2>/dev/null"
+            ]
+            runMatugen.running = true
+        }
+
         ColumnLayout {
             width: control.availableWidth
             Process {
                 id: runMatugen
-            }
-
-            function regenerateMatugen(mode) {
-                var wallpaper = SystemManager.riceSettings.theme.wallpaper_path
-                if (!wallpaper) return
-
-                runMatugen.command = ["sh", "-c",
-                    "matugen image '" + wallpaper + "' -m " + mode + " -j hex --prefer darkness 2>/dev/null"
-                ]
-                runMatugen.running = true
             }
 
             spacing: 12
@@ -55,7 +56,10 @@ Component {
                         border { color: SystemManager.riceSettings.theme.mode === "dark" ? Theme.color_b_accent : Theme.color_3; width: 2 }
                         MouseArea {
                             id: maDarkTheme; anchors.fill: parent; hoverEnabled: true
-                            onClicked: { SystemManager.setSetting("theme.mode", "dark"); regenerateMatugen("dark") }
+                            onClicked: { 
+                                SystemManager.setSetting("theme.mode", "dark"); 
+                                control.regenerateMatugen("dark"); 
+                            }
                         }
                     }
                     Rectangle {
@@ -65,7 +69,10 @@ Component {
                         border { color: SystemManager.riceSettings.theme.mode === "light" ? Theme.color_b_accent : Theme.color_3; width: 2 }
                         MouseArea {
                             id: maLightTheme; anchors.fill: parent; hoverEnabled: true
-                            onClicked: { SystemManager.setSetting("theme.mode", "light"); regenerateMatugen("light") }
+                            onClicked: { 
+                                SystemManager.setSetting("theme.mode", "light"); 
+                                control.regenerateMatugen("light");
+                            }
                         }
                     }
                     Item { Layout.fillWidth: true }
@@ -388,6 +395,45 @@ Component {
                                 width: 18; height: 18; radius: 9
                                 color: SystemManager.getSetting("theme.panel.always_visible_monitoring") ? Theme.color_a_text : Theme.color_3
                                 x: SystemManager.getSetting("theme.panel.always_visible_monitoring") ? 20 : 2
+                                anchors.verticalCenter: parent.verticalCenter
+                                Behavior on x { NumberAnimation { duration: 150 } }
+                                Behavior on color { ColorAnimation { duration: 150 } }
+                            }
+                        }
+                    }
+
+                    RowLayout {
+                        spacing: 8
+                        Text {
+                            text: "Shadows:"
+                            Layout.fillWidth: true
+                            font.pixelSize: 12
+                            font.bold: true
+                            color: Theme.color_a_text
+                        }
+                        Rectangle {
+                            Layout.preferredWidth: 40; Layout.preferredHeight: 22; radius: 11
+                            color: Theme.color_1
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    var value = SystemManager.getSetting("theme.panel.shadows")
+                                    SystemManager.setSetting("theme.panel.shadows", !value)
+                                    if(value) {
+                                        shadowsIndicator.color = Theme.color_2
+                                        shadowsIndicator.x = 2
+                                    } else {
+                                        shadowsIndicator.color = Theme.color_a_text
+                                        shadowsIndicator.x = 20
+                                    }
+                                }
+                            }
+                            Rectangle {
+                                id: shadowsIndicator
+                                width: 18; height: 18; radius: 9
+                                color: SystemManager.getSetting("theme.panel.shadows") ? Theme.color_a_text : Theme.color_3
+                                x: SystemManager.getSetting("theme.panel.shadows") ? 20 : 2
                                 anchors.verticalCenter: parent.verticalCenter
                                 Behavior on x { NumberAnimation { duration: 150 } }
                                 Behavior on color { ColorAnimation { duration: 150 } }

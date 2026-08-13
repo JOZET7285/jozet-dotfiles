@@ -114,17 +114,19 @@ Rectangle {
                 spacing: 6
                 Text {
                     text: {
-                        if(volumePopup.playbackDevice && volumePopup.playbackDevice.isMuted) return "\uf026"
-                        if(volumePopup.playbackDevice && volumePopup.playbackDevice.volume > 70.0) return "\uf028"
-                        if(volumePopup.playbackDevice && volumePopup.playbackDevice.volume > 30.0) return "\uf027"
+                        if(SystemManager.playbackDeviceInfo && SystemManager.playbackDeviceInfo.isMuted) return "\uf026"
+                        if(SystemManager.playbackDeviceInfo && SystemManager.playbackDeviceInfo.volume > 75.0) return "\uf028"
+                        if(SystemManager.playbackDeviceInfo && SystemManager.playbackDeviceInfo.volume > 25.0) return "\uf027"
                         return "\uf026"
                     }
-                    color: Theme.text_color
+                    color: SystemManager.playbackDeviceInfo && SystemManager.playbackDeviceInfo.isMuted ? Theme.color_r_text : Theme.text_color
                     font.pixelSize: 14
+
+                    Behavior on color { ColorAnimation { duration: 150 } }
                 }
                 Text {
                     visible: compactMode ? volumeBtnArea.containsMouse : true
-                    text: volumePopup.playbackDevice ? volumePopup.playbackDevice.volume + "%" : "0%"
+                    text: SystemManager.playbackDeviceInfo ? SystemManager.playbackDeviceInfo.volume + "%" : "0%"
                     color: Theme.color_a_text
                     font.pixelSize: 12
                     font.bold: true
@@ -138,6 +140,9 @@ Rectangle {
             implicitHeight: (Theme.height - 6) * scaleFactor
             color: "transparent"
             visible: activePopup == null || activePopup == energyPopup
+
+            property string batStatus: SystemManager.batteryInfo.status
+            property int batPercent: SystemManager.batteryInfo.percentage
             
             Row {
                 id: contentbatRow
@@ -146,24 +151,24 @@ Rectangle {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     color: {
-                        if(SystemManager.batteryStatus === "Charging") return Theme.color_g_text
-                        else if (SystemManager.batteryStatus === "Full") return Theme.text_color
+                        if(batteryBtn.batStatus === "Charging") return Theme.color_g_text
+                        else if (batteryBtn.batStatus === "Full") return Theme.text_color
                         else{
-                            if (SystemManager.batteryCapacity > 90) return Theme.text_color
-                            if (SystemManager.batteryCapacity > 60) return Theme.color_y_text
-                            if (SystemManager.batteryCapacity > 30) return Theme.color_o_text
+                            if (batteryBtn.batPercent > 90) return Theme.text_color
+                            if (batteryBtn.batPercent > 60) return Theme.color_y_text
+                            if (batteryBtn.batPercent > 30) return Theme.color_o_text
                             return Theme.color_r_text
                         }
                     }
                     font.pixelSize: 14
                     text: {
-                        if (SystemManager.batteryStatus === "Charging") return "\uf0e7"
-                        else if (SystemManager.batteryStatus === "Full") return "\uf240"
+                        if (batteryBtn.batStatus === "Charging") return "\uf0e7"
+                        else if (batteryBtn.batStatus === "Full") return "\uf240"
                         else {
-                            if (SystemManager.batteryCapacity > 80) return "\uf240"
-                            if (SystemManager.batteryCapacity > 60) return "\uf241"
-                            if (SystemManager.batteryCapacity > 40) return "\uf242"
-                            if (SystemManager.batteryCapacity > 20) return "\uf243"
+                            if (batteryBtn.batPercent > 80) return "\uf240"
+                            if (batteryBtn.batPercent > 60) return "\uf241"
+                            if (batteryBtn.batPercent > 40) return "\uf242"
+                            if (batteryBtn.batPercent > 20) return "\uf243"
                             return "\uf244"
                         }
                     }
@@ -172,16 +177,16 @@ Rectangle {
                 Text {
                     visible: compactMode ? batteryBtnArea.containsMouse : true
                     color: {
-                        if(SystemManager.batteryStatus === "Charging") return Theme.color_g_text
-                        else if (SystemManager.batteryStatus === "Full") return Theme.color_a_text
+                        if(batteryBtn.batStatus === "Charging") return Theme.color_g_text
+                        else if (batteryBtn.batStatus === "Full") return Theme.color_a_text
                         else{
-                            if (SystemManager.batteryCapacity > 90) return Theme.color_a_text
-                            if (SystemManager.batteryCapacity > 60) return Theme.color_y_text
-                            if (SystemManager.batteryCapacity > 30) return Theme.color_o_text
+                            if (batteryBtn.batPercent > 90) return Theme.color_a_text
+                            if (batteryBtn.batPercent > 60) return Theme.color_y_text
+                            if (batteryBtn.batPercent > 30) return Theme.color_o_text
                             return Theme.color_r_text
                         }
                     }
-                    text: SystemManager.batteryCapacity + "%"
+                    text: batteryBtn.batPercent + "%"
                     font.pixelSize: 12
                     anchors.verticalCenter: parent.verticalCenter
                     font.bold: true

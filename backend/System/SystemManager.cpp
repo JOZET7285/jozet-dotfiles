@@ -110,6 +110,10 @@ SystemManager::SystemManager(QObject *parent) : QObject(parent)
         emit timerChanged();
     });
 
+    connect(&m_energyReader, &EnergyReader::dataUpdated, this, [this]() {
+        emit batteryChanged();
+    });
+
     m_hyprlandWriter = new HyprlandWriter(&m_settingsReader, &m_matugenReader, this);
 
     QTimer::singleShot(0, this, [this]() {
@@ -489,34 +493,6 @@ void SystemManager::setBrightnessPersist(int percentage)
     persistBrightnessToActiveProfile(percentage);
 }
 
-void SystemManager::updateBattery()
-{
-    QFile capacityFile("/sys/class/power_supply/BAT1/capacity");
-
-    if (capacityFile.open(QIODevice::ReadOnly)) {
-
-        int capacity =
-            capacityFile.readAll().trimmed().toInt();
-
-        if (m_batteryCapacity != capacity) {
-            m_batteryCapacity = capacity;
-            emit batteryCapacityChanged();
-        }
-    }
-
-    QFile statusFile("/sys/class/power_supply/BAT1/status");
-
-    if (statusFile.open(QIODevice::ReadOnly)) {
-
-        QString status =
-            statusFile.readAll().trimmed();
-
-        if (m_batteryStatus != status) {
-            m_batteryStatus = status;
-            emit batteryStatusChanged();
-        }
-    }
-}
 
 void SystemManager::updateBrightness() {
     if (m_backlightPath.isEmpty())
@@ -779,6 +755,11 @@ void SystemManager::closeNotification(uint id)
     m_notifyReader.CloseNotification(id);
 }
 
+void SystemManager::invokeNotificationAction(uint id, const QString &actionKey)
+{
+    m_notifyReader.invokeAction(id, actionKey);
+}
+
 // ALARMS
 // ------------------------------------------------------------
 void SystemManager::addAlarm(const QVariant &id, const QVariant &hour, const QVariant &minute, const QVariant &days, const QVariant &repeat)
@@ -929,8 +910,10 @@ void SystemManager::update() {
     updateRam();
 
     if (counter % 2 == 0) {
-        updateBattery();
         updatePowerProfile();
+        
+        m_energyReader.updateBatteryStatus();
+
         m_networkReader.updateNetworkStatus([this]() {
             emit networkChanged();
         });

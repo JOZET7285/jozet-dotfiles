@@ -27,7 +27,8 @@ BasePopupBottom {
                 "appName": notif.appName,
                 "summary": notif.summary,
                 "body": notif.body,
-                "appIcon": notif.appIcon
+                "appIcon": notif.appIcon,
+                "actions": notif.actions
             });
         }
 
@@ -128,8 +129,10 @@ BasePopupBottom {
                     model: notificationModel
 
                     delegate: Rectangle {
+                        property var actions: model.actions
+                        property var parentNotifId: model.notifId
                         width: notifList.width
-                        height: 72
+                        height: actions.count > 0 ? 100 : 70
                         radius: 12
                         color: Theme.color_2
 
@@ -176,6 +179,39 @@ BasePopupBottom {
                                     maximumLineCount: 2
                                     wrapMode: Text.WordWrap
                                     Layout.fillWidth: true
+                                }
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: (actions.count > 0) ? 40 : 0
+                                    visible: actions.count > 0
+
+                                    Repeater { 
+                                        model: actions
+                                        delegate: Rectangle {
+                                            Layout.fillWidth: true
+                                            Layout.preferredHeight: 20
+                                            Layout.topMargin: 10
+                                            color: actionMouse.containsMouse ? Theme.color_4 : Theme.color_3
+                                            radius: 4
+                                            Text {
+                                                text: model.label
+                                                anchors.centerIn: parent
+                                                color: Theme.color_a_text
+                                                font.bold: true
+                                            }
+                                            
+                                            MouseArea {
+                                                id: actionMouse
+                                                anchors.fill: parent
+                                                hoverEnabled: true
+                                                onClicked: {
+                                                    SystemManager.invokeNotificationAction(parentNotifId, model.key)
+                                                    SystemManager.closeNotification(parentNotifId)
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             }
 

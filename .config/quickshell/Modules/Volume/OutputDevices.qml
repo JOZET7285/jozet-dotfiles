@@ -7,10 +7,13 @@ import Quickshell.Io
 import "../../Components"
 
 Rectangle {
+    id: outputDevices
     Layout.fillWidth: true
-    Layout.fillHeight: true
+    Layout.preferredHeight: 120
     color: Theme.color_2
-    radius: 15
+    radius: 10
+
+    property var defaultOutput: SystemManager.playbackDeviceInfo
 
     ColumnLayout {
         anchors.fill: parent
@@ -18,7 +21,7 @@ Rectangle {
         spacing: 8
 
         Text {
-            text: "Salida"
+            text: "Output"
             color: Theme.text_color
             font.pixelSize: 12
             font.bold: true
@@ -32,7 +35,7 @@ Rectangle {
             radius: 8
 
             Text {
-                text: playbackDevice.description ? playbackDevice.description : "Ningún dispositivo"
+                text: defaultOutput.description ? defaultOutput.description : "Without devices"
                 color: Theme.text_color
                 font.pixelSize: 11
                 anchors.centerIn: parent
@@ -44,7 +47,7 @@ Rectangle {
             Layout.fillWidth: true
             from: 0
             to: 100
-            value: playbackDevice ? playbackDevice.volume : 0
+            value: defaultOutput ? defaultOutput.volume : 0
             onMoved: SystemManager.setPlaybackVolume(Math.round(value))
 
             background: Rectangle {
@@ -74,7 +77,7 @@ Rectangle {
         }
 
         Text {
-            text: playbackDevice ? playbackDevice.volume + "%" : "0%"
+            text: defaultOutput ? defaultOutput.volume + "%" : "0%"
             color: Theme.text_color
             font.pixelSize: 10
             Layout.alignment: Qt.AlignHCenter

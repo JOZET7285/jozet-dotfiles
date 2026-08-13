@@ -5,12 +5,14 @@
 #include <QString>
 #include <QStringList>
 #include <vector>
+#include <QTimer>
 
 namespace jozet {
 
 struct BtDevice {
     QString name;
     QString address;
+    bool paired;
     bool connected;
     int rssi;
 };
@@ -37,6 +39,7 @@ signals:
     void devicesChanged();
 
 private slots:
+    void handleScanOutput();
     void handleBluetoothOutput();
     void onConnectTimeout();
 
@@ -44,6 +47,8 @@ private:
     std::vector<BtDevice> m_devices;
     QProcess *m_process;
     bool m_scanWasActive = false;
+    QTimer *m_scanUpdateTimer;
+    QProcess *m_scanProcess = nullptr;
 
     QString cleanQString(const QString& row);
     QString getConnectedDeviceData(const QString& deviceData, const QString& key);

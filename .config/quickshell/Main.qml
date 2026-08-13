@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import QtQuick.Effects
 import "Components"
 import "Popups"
 import "Islands"
@@ -41,12 +42,14 @@ PanelWindow {
             rootUISys.shinyEdge = SystemManager.getSetting("theme.panel.shiny_edge") === true
             rootUISys.roundedCorners = SystemManager.getSetting("theme.panel.rounded_corners") === true
             rootUISys.alwaysVisibleMonitoring = SystemManager.getSetting("theme.panel.always_visible_monitoring") === true
+            rootUISys.shadows = SystemManager.getSetting("theme.panel.shadows") === true
         }
     }
     property bool floatingMode: SystemManager.getSetting("theme.panel.floating") === true
     property bool shinyEdge: SystemManager.getSetting("theme.panel.shiny_edge") === true
     property bool roundedCorners: SystemManager.getSetting("theme.panel.rounded_corners") === true
     property bool alwaysVisibleMonitoring: SystemManager.getSetting("theme.panel.always_visible_monitoring") === true
+    property bool shadows: SystemManager.getSetting("theme.panel.shadows") === true
 
     focusable: needsKeyboardFocus
     WlrLayershell.keyboardFocus: needsKeyboardFocus ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
@@ -234,25 +237,73 @@ PanelWindow {
             id: leftLandMonitor
             y: {
                 if (!alwaysVisibleMonitoring) {
-                    return (topHoverArea.containsMouse || leftLandMonitor.hovered) ? 5 * scaleFactor : -30 * scaleFactor
+                    return (topHoverArea.containsMouse || leftLandMonitor.hovered) ? 5 * scaleFactor : -35 * scaleFactor
                 }
                 return 5 * scaleFactor
             } 
             Behavior on y { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                shadowEnabled: shadows
+                shadowBlur: 0.7
+                shadowColor: Theme.dark_1
+                shadowVerticalOffset: 5
+                shadowHorizontalOffset: 0
+            }
         }
         RightMonitorIsland { 
             id: rightLandMonitor
             y: {
                 if (!alwaysVisibleMonitoring) {
-                    return (topHoverArea.containsMouse || rightLandMonitor.hovered) ? 5 * scaleFactor : -30 * scaleFactor
+                    return (topHoverArea.containsMouse || rightLandMonitor.hovered) ? 5 * scaleFactor : -35 * scaleFactor
                 }
                 return 5 * scaleFactor
             } 
             Behavior on y { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                shadowEnabled: shadows
+                shadowBlur: 0.7
+                shadowColor: Theme.dark_1
+                shadowVerticalOffset: 5
+                shadowHorizontalOffset: 0
+            }
         }
-        LeftIsland { id: leftLand }
-        CenterIsland { id: centerLand }
-        RightIsland { id: rightLand }
+        LeftIsland { 
+            id: leftLand 
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                shadowEnabled: shadows
+                shadowBlur: 0.7
+                shadowColor: Theme.dark_1
+                shadowVerticalOffset: 7
+                shadowHorizontalOffset: 5
+            }
+        }
+        CenterIsland { 
+            id: centerLand
+            
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                shadowEnabled: shadows
+                shadowBlur: 0.7
+                shadowColor: Theme.dark_1
+                shadowVerticalOffset: 7
+                shadowHorizontalOffset: 0
+            } 
+        }
+        RightIsland { 
+            id: rightLand 
+
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                shadowEnabled: shadows
+                shadowBlur: 0.7
+                shadowColor: Theme.dark_1
+                shadowVerticalOffset: 7
+                shadowHorizontalOffset: -5
+            }
+        }
 
         Item {
             id: centerPopupsContainer

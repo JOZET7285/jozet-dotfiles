@@ -11,23 +11,23 @@ BasePrincipalPopup {
     id: volumePopup
     popupName: "volume"
 
-    property var playbackDevice: SystemManager.playbackDeviceInfo
-    property var inputDevice: SystemManager.inputDeviceInfo
-
     popupContent: Component {
         Item {
             id: content
             width: parent.width
-            height: 430
-            
-            Behavior on height { 
-                NumberAnimation { duration: 180; easing.type: Easing.InOutQuad } 
+            height: 350 + playingApps.dinamicHeight
+
+            Behavior on height {
+                NumberAnimation { duration: 180; easing.type: Easing.InOutQuad }
             }
 
             ColumnLayout {
-                anchors.fill: parent
-                anchors.margins: 10
-                spacing: 10
+                anchors {
+                    fill: parent
+                    leftMargin: 10
+                    rightMargin: 10
+                }
+                spacing: 5
 
                 Text {
                     text: "Volume"
@@ -40,18 +40,15 @@ BasePrincipalPopup {
 
                 ColumnLayout {
                     Layout.fillWidth: true
-                    Layout.fillHeight: false
-                    Layout.preferredHeight: 250
                     spacing: 10
 
-                    OutputDevices { }
-
-                    InputDevices { }
+                    OutputDevices { id: outputDevices }
+                    InputDevices { id: inputDevice }
                 }
 
                 Rectangle {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 1
+                    Layout.preferredHeight: 2
                     color: Theme.color_3
                 }
 
@@ -61,15 +58,17 @@ BasePrincipalPopup {
                     font.pixelSize: 12
                     font.bold: true
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 22
+                    Layout.preferredHeight: 12
                     Layout.leftMargin: 15
                 }
 
-                PlayingApps { 
+                PlayingApps {
+                    id: playingApps
                     opacity: SystemManager.playingApplications.length > 0 ? 1 : 0
-                    visible: opacity > 0.5 ? true : false
+                    visible: opacity > 0.5
                     Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
                 }
+
                 Text {
                     text: "No applications playing audio"
                     color: Theme.text_color_secondary
@@ -82,5 +81,5 @@ BasePrincipalPopup {
                 }
             }
         }
-    }  
+    }
 }
