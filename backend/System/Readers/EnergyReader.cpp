@@ -77,6 +77,23 @@ void EnergyReader::updateBatteryStatus() {
         double remainingMs = chargeNow / dischargeRatePerMs;
         double remainingMinutes = remainingMs / 60000.0;
 
+        bool ok;
+        int cap = readSysFile(batPath + "/capacity").toInt(&ok);
+        if (ok) {
+            static bool lowBatteryNotified = false;
+
+            if (cap > 25) {
+                lowBatteryNotified = false;
+            }
+
+            if (cap <= 20 && m_status == "Discharging" && !lowBatteryNotified) {
+                lowBatteryNotified = true;
+                emit lowBatteryWarning(cap);
+            }
+
+            m_percentage = cap;
+        }
+
         int h = static_cast<int>(remainingMinutes / 60);
         int m = static_cast<int>(static_cast<int>(remainingMinutes) % 60);
 

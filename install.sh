@@ -44,7 +44,6 @@ declare -A LINK_MAP=(
     [".config/quickshell"]="$HOME/.config/quickshell"
     [".config/kitty"]="$HOME/.config/kitty"
     [".config/fastfetch"]="$HOME/.config/fastfetch"
-    [".config/nvim"]="$HOME/.config/nvim"
     [".config/gtk-3.0"]="$HOME/.config/gtk-3.0"
     [".config/gtk-4.0"]="$HOME/.config/gtk-4.0"
     [".config/starship.toml"]="$HOME/.config/starship.toml"

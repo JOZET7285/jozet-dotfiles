@@ -1,5 +1,30 @@
 #!/usr/bin/env bash
 
+STASHED=false
+if ! git diff --quiet || ! git diff --cached --quiet; then
+    info "Saving your local changes to a temporary stash..."
+    git stash push -u -m "update.sh auto-stash $(date +%Y%m%d-%H%M%S)" \
+        || die "Could not save your local changes, please check 'git status' amnually"
+    STASHED=true
+fi
+
+info "Updating from origin..."
+if ! git pull; then
+    err "git pull failed"
+    if $STASHED; then
+        warn "Your changes are still in the stash, recover them with: git stash pop"
+    fi
+    die "Resole the conflict manually and run the script again"
+fi
+
+if $STASHED; then
+    info "Restoring your local changes..."
+    if ! git stash pop; then
+        err "Conflict while restoring stash - your changes are still there"
+        die "Resolve it manually using 'git status' / 'git stash show -p' and then 'git stash drop'"
+    fi
+fi
+
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

@@ -4,7 +4,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import Qt5Compat.GraphicalEffects
+import QtQuick.Effects 
 import "../../Components"
 
 RowLayout {
@@ -18,71 +18,67 @@ RowLayout {
     property int capacity: batteryInfo.percentage
     property string status: batteryInfo.status
 
+    visible: status !== "No battery"
+
     Item {
         id: batteryCircle
-        Layout.preferredWidth: 100 * scaleFactor
-        Layout.preferredHeight: 100 * scaleFactor
-        Layout.fillHeight: false
-        Layout.fillWidth: false
+        Layout.preferredWidth: 100
+        Layout.preferredHeight: 100
 
         property color fillColor: {
-            if (energyModule.status === "Charging") return Theme.color_g;
-            if (energyModule.status === "Full") return Theme.color_b;
-            if (energyModule.capacity > 90) return Theme.color_b;
-            if (energyModule.capacity > 60) return Theme.color_y;
-            if (energyModule.capacity > 30) return Theme.color_o;
+            if (status === "Charging") return Theme.color_g;
+            if (status === "Full") return Theme.color_b;
+            if (capacity > 90) return Theme.color_b;
+            if (capacity > 60) return Theme.color_y;
+            if (capacity > 30) return Theme.color_o;
             return Theme.color_r;
         }
 
-        Rectangle {
-            id: bgCircle
+        Canvas {
+            id: canvas
             anchors.fill: parent
-            radius: width / 2
-            color: Theme.color_1
-        }
+            onPaint: {
+                var ctx = getContext("2d");
+                var w = canvas.width;
+                var h = canvas.height;
+                var centerX = w / 2;
+                var centerY = h / 2;
+                var radius = Math.min(w, h) / 2 - 1;
 
-        Item {
-            id: fillSource
-            anchors.fill: parent
-            visible: false 
+                ctx.clearRect(0, 0, w, h);
 
-            Rectangle {
-                anchors.bottom: parent.bottom
-                anchors.left: parent.left
-                anchors.right: parent.right
-                height: parent.height * (batteryCircle.capacity / 100)
-                color: batteryCircle.fillColor
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+                ctx.fillStyle = Theme.color_1;
+                ctx.fill();
 
-                Behavior on height { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
-                Behavior on color { ColorAnimation { duration: 300; easing.type: Easing.Cubic } }
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+                ctx.clip();
+
+                var fillHeight = h * (capacity / 100);
+                var yStart = h - fillHeight;
+                ctx.fillStyle = batteryCircle.fillColor;
+                ctx.fillRect(0, yStart, w, fillHeight);
+
+                ctx.restore();
+
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = Theme.color_3;
+                ctx.stroke();
             }
         }
 
-        Rectangle {
-            id: circleMask
-            anchors.fill: parent
-            radius: width / 2
-            visible: false
-        }
-
-        OpacityMask {
-            anchors.fill: parent
-            source: fillSource
-            maskSource: circleMask
-        }
-
-        Rectangle {
-            anchors.fill: parent
-            radius: width / 2
-            color: "transparent"
-            border.color: Theme.color_3
-            border.width: 1
-        }
         Text {
             color: Theme.text_color
-            text: "\uf240"
-            font.pixelSize: 40
+            text: capacity + "%"
+            font.pixelSize: 20
+            font.bold: true
             anchors.centerIn: parent
+            z: 1
         }
     }
 
@@ -100,19 +96,19 @@ RowLayout {
                 Layout.fillHeight: true
                 spacing: 4
                 Text {
-                    text: "Battery"
+                    text: "Status"
                     color: Theme.text_color
                     font.pixelSize: 13
                     font.bold: true
                     Layout.fillWidth: true
                 }
                 Text {
-                    text: capacity + "% - " + status
+                    text: status
                     color: {
                         if(status === "Charging") return Theme.color_g_text
                         else if (status === "Full") return Theme.color_a_text
                         else{
-                            if (capacity > 90) return Theme.text_color
+                            if (capacity > 90) return Theme.color_a_text
                             if (capacity > 60) return Theme.color_y_text
                             if (capacity > 30) return Theme.color_o_text
                             return Theme.color_r_text
@@ -141,15 +137,8 @@ RowLayout {
                 Layout.fillWidth: true
                 Layout.preferredWidth: 100
                 Layout.fillHeight: true
-                color: {
-                    if(SystemManager.powerProfile === "performance"){
-                        return changePowerProfileMa.containsMouse ? Theme.color_o : Theme.color_o_solid
-                    }else if (SystemManager.powerProfile === "balanced"){
-                        return changePowerProfileMa.containsMouse ? Theme.color_y : Theme.color_y_solid
-                    }
-                    return changePowerProfileMa.containsMouse ? Theme.color_g : Theme.color_g_solid
-                }
-                radius: 20
+                color: Theme.color_2 
+                radius: 10
                 Behavior on color { ColorAnimation { duration: 200; easing.type: Easing.InOutQuad }}
                 Column{
                     anchors.centerIn: parent
@@ -159,13 +148,23 @@ RowLayout {
                         text: SystemManager.powerProfile
                         font.capitalization: Font.AllUppercase
                         font.bold: true
-                        font.pixelSize: 15 * scaleFactor
+                        font.pixelSize: 14
+                        color: {
+                            if(SystemManager.powerProfile === "performance"){
+                                return Theme.color_o_text
+                            }else if (SystemManager.powerProfile === "balanced"){
+                                return Theme.color_y_text
+                            }
+                            return Theme.color_g_text
+                        }
+                        Behavior on color { ColorAnimation { duration: 150 } }
                     }
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: "click to change"
                         font.pixelSize: 10 
-                        color: Theme.dark_1
+                        color: changePowerProfileMa.containsMouse ? Theme.text_color : Theme.text_color_secondary
+                        Behavior on color { ColorAnimation { duration: 150 } }
                     }
                 }
                 MouseArea {

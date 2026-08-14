@@ -3,18 +3,18 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import Qt5Compat.GraphicalEffects
+import QtQuick.Effects
 import "../../Components"
 
 GridView {
     id: appGrid
-    cellWidth: 90 * scaleFactor
-    cellHeight: 95 * scaleFactor
+    cellWidth: 105 * scaleFactor
+    cellHeight: 110 * scaleFactor
     clip: true
     flow: GridView.FlowLeftToRight
 
     visible: appListModel.values.length > 0
-    contentHeight: Math.ceil(count / 3) * cellHeight
+    contentHeight: Math.ceil(count / 4) * cellHeight
     reuseItems: true
 
     ScrollBar.vertical: ScrollBar {
@@ -74,7 +74,6 @@ GridView {
                     anchors.horizontalCenter: parent.horizontalCenter
                     visible: parent.status !== Image.Ready
                     text: "\uf108"
-                    font.family: Theme.iconFont
                     font.pixelSize: 25
                     color: Theme.color_3
                 }
@@ -84,7 +83,7 @@ GridView {
                 width: parent.width
                 text: modelData.name
                 color: Theme.text_color
-                font.pixelSize: 11
+                font.pixelSize: 13 * scaleFactor
                 wrapMode: Text.WordWrap
                 maximumLineCount: 2
                 horizontalAlignment: Text.AlignHCenter

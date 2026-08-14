@@ -146,6 +146,7 @@ public:
     void setLocked(bool locked);
     Q_INVOKABLE void lockSession();
     Q_INVOKABLE void unlockSession();
+    Q_INVOKABLE void sendSystemNotification(const QString &title, const QString &message);
     
     Q_INVOKABLE QString getWallpaperCachePath(const QString &monitorName);
     

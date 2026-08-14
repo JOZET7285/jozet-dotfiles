@@ -16,6 +16,7 @@ public:
 
 signals:
     void dataUpdated();
+    void lowBatteryWarning(int percentage);
 
 private:
     QString findBatteryPath() const;

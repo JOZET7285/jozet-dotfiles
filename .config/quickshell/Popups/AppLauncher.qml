@@ -12,7 +12,7 @@ BasePrincipalPopup{
     property string searchQuery: ""
     property string currentMonitor: modelData.name
 
-    width: 420 * scaleFactor
+    width: 450 * scaleFactor
     anchors.top: leftLand.bottom
     anchors.left: leftLand.left
     anchors.leftMargin: 10

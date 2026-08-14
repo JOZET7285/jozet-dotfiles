@@ -1,6 +1,5 @@
 #!/bin/bash
-# Carrusel de workspaces especiales: normal -> music -> terminal -> special -> normal
-# Uso: carrusel.sh {up|next|prev}
+
 DIR="${1:-up}"
 
 hyprctl eval "local DIR = '$DIR'

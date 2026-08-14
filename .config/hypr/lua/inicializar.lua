@@ -1,6 +1,6 @@
 hl.on("hyprland.start", function ()
     hl.exec_cmd("awww-daemon")
-    hl.exec_cmd("QML2_IMPORT_PATH=/home/jozet/jozet-dotfiles/backend/build quickshell")
+    hl.exec_cmd("QML2_IMPORT_PATH="..os.getenv("HOME").."/jozet-dotfiles/backend/build quickshell")
     hl.exec_cmd("systemctl --user restart pipewire pipewire-pulse wireplumber")
     hl.exec_cmd("sleep 2 && nm-applet --indicator &")
     hl.exec_cmd("sleep 2 && swayosd-server --style " .. os.getenv("HOME") .. "/.config/swayosd/style.css &")

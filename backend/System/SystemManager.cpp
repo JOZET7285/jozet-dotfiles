@@ -114,6 +114,10 @@ SystemManager::SystemManager(QObject *parent) : QObject(parent)
         emit batteryChanged();
     });
 
+    connect(&m_energyReader, &EnergyReader::lowBatteryWarning, this, [this](int percentage) {
+        sendSystemNotification("Batería baja", QString("Quedan %1% de energía. Conecta tu cargador.").arg(percentage));
+    });
+
     m_hyprlandWriter = new HyprlandWriter(&m_settingsReader, &m_matugenReader, this);
 
     QTimer::singleShot(0, this, [this]() {
@@ -928,6 +932,14 @@ void SystemManager::update() {
 
 // Helpers
 // ------------------------------------------------------------
+
+void SystemManager::sendSystemNotification(const QString &title, const QString &message)
+{
+    QProcess::startDetached(
+        "notify-send",
+        QStringList() << title << message
+    );
+}
 
 void SystemManager::runCommandAsync(
     const QString &program,
