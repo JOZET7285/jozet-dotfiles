@@ -1,42 +1,46 @@
 # jozet-dotfiles
 
-Mi configuración de Hyprland: un panel/status bar propio hecho con **Quickshell**, respaldado por un plugin de Qt6/C++ que lee el estado real del sistema (red, bluetooth, volumen, batería, temperatura, CPU/RAM).
+My Hyprland setup: a custom panel/status bar built with **Quickshell**, backed by a Qt6/C++ plugin that reads real-time system status (network, Bluetooth, volume, battery, temperature, CPU/RAM).
 
 ## Stack
 
-- **Hyprland** (0.55+, config en Lua nativo)
-- **Quickshell** — el panel, en QML
-- **Qt6 / C++** — plugin `Jozet.System` que expone el estado del sistema a QML vía D-Bus, `/sys`, `/proc` y llamadas a herramientas como `nmcli`, `pactl`, `playerctl`
+- **Hyprland** (0.55+, native Lua config)
+- **Quickshell** — the panel, in QML
+- **Qt6 / C++** — `Jozet.System` plugin that exposes system state to QML via D-Bus, `/sys`, `/proc`, and calls to tools like `nmcli`, `pactl`, and `playerctl`
 - **kitty**, **neovim**, **awww** (wallpapers)
 
-## Estructura
+## Structure
 
 ```
 .
 ├── backend/                   # Plugin Qt6/C++ (JozetPlugin, URI Jozet.System)
 │   ├── CMakeLists.txt
 │   └── System/
-│       ├── SystemManager.{h,cpp}      # Fachada expuesta a QML
-│       └── Readers/                   # Un reader por subsistema
+│       ├── SystemManager.{h,cpp}      # Exposed QML properties
+│       └── Readers/                   # Readers for each functions and sensor
 │           ├── CpuReader, RamReader, DiskReader, TempReader
-│           ├── NetworkReader, BluetoothReader, VolumeReader
+│           ├── NetworkReader, BluetoothReader, VolumeReader, ...
 ├── .config/
-│   ├── hypr/                  # Config de Hyprland (Lua)
+│   ├── hypr/                  # Hyprland config (Lua)
 │   ├── quickshell/            # Panel (QML)
-│   │   ├── Islands/           # Contenedores principales del panel
-│   │   ├── Modules/           # Widgets funcionales (red, volumen, energía...)
-│   │   ├── Popups/            # Paneles desplegables
-│   │   ├── Components/        # Piezas reutilizables (botones, pills, tema)
-│   │   └── Widgets/           # Wallpaper, referencias globales
-│   ├── kitty/
-│   └── nvim/
+│   │   ├── LockScreen.qml     # QML app that simulates the lock screen
+│   │   ├── Main.qml           # Principal window of top panel 
+│   │   ├── BottomHoverZone.qml     # Principal window of bottom panel
+│   │   ├── shell.qml          # Principal root container of the shell
+│   │   ├── Islands/           # Main islands visible at the top and bottom of the panel
+│   │   ├── Modules/           # QML code sections belonging to popups or general objects
+│   │   ├── Popups/            # Pop-up menus for the various buttons on the panels
+│   │   ├── Components/        # General objects reused in the app
+│   │   └── Settings/          # Popup of rice settings 
+│   └── kitty/
 ├── home/.zshrc
-└── install.sh                 # Instalador
+├── update.sh                  # Bash script for updates  
+└── install.sh                 # Installer
 ```
 
-## Instalación
+## Instalation
 
-Requiere Arch Linux (o derivada).
+Requires Arch Linux (or a derivative).
 
 ```bash
 git clone https://github.com/JOZET7285/jozet-dotfiles.git
@@ -44,28 +48,28 @@ cd jozet-dotfiles
 ./install.sh
 ```
 
-El script:
-1. Instala dependencias (Hyprland, Quickshell, Qt6, herramientas de red/audio/bluetooth, etc.)
-2. Hace symlink de las configs a `~/.config/*` (con backup automático de lo que ya tengas)
-3. Compila el plugin de Qt (`backend/build`)
-4. Ajusta la ruta del plugin en la config de Hyprland
-5. Habilita los servicios necesarios (PipeWire, NetworkManager, Bluetooth)
+The script:
+1. Installs dependencies (Hyprland, Quickshell, Qt6, network/audio/Bluetooth tools, etc.)
+2. Symlinks the configs to `~/.config/*` (with automatic backups of any existing files).
+3. Compile the Qt plugin  (`backend/build`)
+4. Adjust the plugin path in the Hyprland configuration.
+5. Enable the necessary services (PipeWire, NetworkManager, Bluetooth)
 
-Al terminar, cierra sesión y entra a Hyprland desde tu display manager.
+When finished, log out and enter Hyprland from your display manager.
 
-## Desarrollo del backend
+## Backend development
 
 ```bash
 cmake -S backend -B backend/build
 cmake --build backend/build -j$(nproc)
 ```
 
-El módulo QML se genera en `backend/build/Jozet/System`. Quickshell lo encuentra vía `QML2_IMPORT_PATH` (configurado en `.config/hypr/lua/inicializar.lua`).
+The QML module is generated in `backend/build/Jozet/System`. Quickshell finds it via `QML2_IMPORT_PATH` (configured in `.config/hypr/lua/inicializar.lua`).
 
-## Estado
+## State
 
-Proyecto personal en desarrollo activo. Hay bugs conocidos y features a medio terminar — no lo tomes como un dotfile "listo para producción" todavía.
+A personal project currently under active development. There are known bugs and unfinished features—don't treat it as a "production-ready" dotfile setup just yet.
 
-## Licencia
+## License
 
-Sin licencia definida por ahora — úsalo como referencia, pero no asumas permiso de redistribución.
+This project is licensed under the MIT License. See the LICENSE file for details.
