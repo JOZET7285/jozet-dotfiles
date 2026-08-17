@@ -33,6 +33,7 @@ Rectangle {
             visible: root.icon.length > 0
             text: root.icon
             color: color_icon
+            font.family: Theme.iconFont
             font.pixelSize: 14
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter

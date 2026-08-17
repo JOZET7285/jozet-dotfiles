@@ -349,6 +349,7 @@ PanelWindow {
             WorkspacePopup {
                 id: workspacesPopup
                 anchors.horizontalCenter: parent.horizontalCenter
+                popupScale: Math.min(Math.max(rootUISys.scalePreFactor, 0.8), 1.25)
                 onOpenChanged: rootUISys.closeOtherPopups(this)
             }
         }

@@ -35,6 +35,7 @@ private:
     void startFollowing();
     void handleLine(const QString &line);
     void pollPosition();
+    void checkPlayerAlive();
 
     QProcess *m_process = nullptr;
     QByteArray m_buffer;
@@ -49,6 +50,7 @@ private:
     bool m_hasPlayer = false;
 
     QTimer *m_positionTimer;
+    QTimer *m_aliveTimer;
 };
 
 }

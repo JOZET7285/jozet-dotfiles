@@ -26,6 +26,7 @@ Item {
     }
     
     property Component popupContent: null
+    property real contentScale: 1.0
 
     focus: true
     width: customWidth
@@ -62,12 +63,17 @@ Item {
 
         Item {
             id: internalRoot
-            anchors.fill: parent
+            scale: basePopupRoot.contentScale
+            transformOrigin: Item.TopLeft
+            x: 0
+            y: 0
+            width: parent.width / Math.max(basePopupRoot.contentScale, 0.05)
+            height: internalRoot.popupHeight / Math.max(basePopupRoot.contentScale, 0.05)
 
-            readonly property int popupHeight: basePopupRoot.customHeight != 0 ? basePopupRoot.customHeight : loaderForContent.implicitHeight + 40
+            readonly property int popupHeight: basePopupRoot.customHeight != 0 ? basePopupRoot.customHeight : (loaderForContent.implicitHeight + 40) * basePopupRoot.contentScale
 
             Component.onCompleted: {
-                container.y = -internalRoot.popupHeight;
+                container.y = -internalRoot.height;
                 basePopupRoot.animating = true;
                 openAnim.start();
             }
@@ -80,7 +86,7 @@ Item {
             Rectangle {
                 id: container
                 width: parent.width
-                height: internalRoot.popupHeight
+                height: parent.height
                 color: Theme.color_1_solid
                 radius: 10
                 clip: true
@@ -123,7 +129,7 @@ Item {
                 PropertyAnimation {
                     target: container
                     property: "y"
-                    to: -internalRoot.popupHeight
+                    to: -internalRoot.height
                     duration: 220
                     easing.type: Easing.InCubic
                 }

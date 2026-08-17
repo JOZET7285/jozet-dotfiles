@@ -114,6 +114,7 @@ class SystemManager : public QObject
     // SYSTEM INFO -----------------------------------------------
     Q_PROPERTY(QVariantMap systemInfo READ systemInfo NOTIFY systemInfoChanged)
     Q_PROPERTY(QVariantMap latestNotification READ latestNotification NOTIFY notificationReceived)
+    Q_PROPERTY(QVariantList notificationsList READ notificationsList NOTIFY notificationsChanged)
 
     // MEDIA -------------------------------------------------------
     Q_PROPERTY(QString mediaTitle READ mediaTitle NOTIFY mediaChanged)
@@ -268,6 +269,7 @@ public:
     QVariantMap systemInfo() const { return m_hardwareReader.systemInfo(); }
     Q_INVOKABLE void refreshSystemInfo();
     QVariantMap latestNotification() const { return m_latestNotification; }
+    QVariantList notificationsList() const { return m_notifications; }
     bool doNotDisturb() const;
     void setDoNotDisturb(bool dnd);
     Q_INVOKABLE void closeNotification(uint id);
@@ -350,6 +352,7 @@ signals:
     void notificationReceived();
     void notificationClosed(uint id, uint reason);
     void doNotDisturbChanged();
+    void notificationsChanged();
     void availableCursorsChanged();
     void mediaChanged();
     void mediaPositionChanged();
@@ -432,6 +435,7 @@ private:
     void persistBrightnessToActiveProfile(int percentage);
     NotifyReader m_notifyReader;
     QVariantMap m_latestNotification;
+    QVariantList m_notifications;
     
     // HELPERS --------------------------------------------
     void updateCpu();

@@ -9,6 +9,11 @@ MediaReader::MediaReader(QObject *parent) : QObject(parent) {
     m_positionTimer = new QTimer(this);
     m_positionTimer->setInterval(1000);
     connect(m_positionTimer, &QTimer::timeout, this, &MediaReader::pollPosition);
+
+    m_aliveTimer = new QTimer(this);
+    m_aliveTimer->setInterval(3000);
+    connect(m_aliveTimer, &QTimer::timeout, this, &MediaReader::checkPlayerAlive);
+
     startFollowing();
 }
 
@@ -39,7 +44,13 @@ void MediaReader::startFollowing() {
         m_hasPlayer = false;
         m_playing = false;
         m_positionTimer->stop();
+        m_aliveTimer->stop();
         m_positionUs = 0;
+        m_title.clear();
+        m_artist.clear();
+        m_album.clear();
+        m_artUrl.clear();
+        m_length = 0;
         emit mediaChanged();
         emit positionChanged();
         QTimer::singleShot(2000, this, &MediaReader::startFollowing);
@@ -73,6 +84,10 @@ void MediaReader::handleLine(const QString &line) {
     m_length = newLength;
     m_playing = newPlaying;
     m_hasPlayer = true;
+
+    if (!m_aliveTimer->isActive()) {
+        m_aliveTimer->start();
+    }
 
     if (trackChanged) {
         m_positionUs = 0;
@@ -119,6 +134,30 @@ void MediaReader::pollPosition() {
         proc->deleteLater();
     });
     proc->start("playerctl", {"position"});
+}
+
+void MediaReader::checkPlayerAlive() {
+    QProcess *proc = new QProcess(this);
+    connect(proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished),
+            this, [this, proc](int, QProcess::ExitStatus) {
+        QString output = QString::fromUtf8(proc->readAllStandardOutput()).trimmed();
+        proc->deleteLater();
+        if (output.isEmpty() && m_hasPlayer) {
+            m_hasPlayer = false;
+            m_playing = false;
+            m_title.clear();
+            m_artist.clear();
+            m_album.clear();
+            m_artUrl.clear();
+            m_length = 0;
+            m_positionUs = 0;
+            m_positionTimer->stop();
+            m_aliveTimer->stop();
+            emit mediaChanged();
+            emit positionChanged();
+        }
+    });
+    proc->start("playerctl", {"-l"});
 }
 
 }

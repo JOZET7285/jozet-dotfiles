@@ -75,11 +75,31 @@ SystemManager::SystemManager(QObject *parent) : QObject(parent)
 
     connect(&m_notifyReader, &NotifyReader::notificationReceived, this, [this](const QVariantMap &notif) {
         m_latestNotification = notif;
+
+        const uint notifId = notif["id"].toUInt();
+        for (int i = 0; i < m_notifications.size(); ++i) {
+            if (m_notifications[i].toMap()["id"].toUInt() == notifId) {
+                m_notifications.removeAt(i);
+                break;
+            }
+        }
+        m_notifications.prepend(notif);
+        if (m_notifications.size() > 50)
+            m_notifications.removeLast();
+
         emit notificationReceived();
+        emit notificationsChanged();
     });
 
     connect(&m_notifyReader, &NotifyReader::notificationClosed, this, [this](uint id, uint reason) {
+        for (int i = 0; i < m_notifications.size(); ++i) {
+            if (m_notifications[i].toMap()["id"].toUInt() == id) {
+                m_notifications.removeAt(i);
+                break;
+            }
+        }
         emit notificationClosed(id, reason);
+        emit notificationsChanged();
     });
 
     connect(&m_cursorReader, &CursorReader::availableCursorsChanged, this, [this]() {

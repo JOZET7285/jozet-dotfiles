@@ -1,26 +1,57 @@
 import QtQuick
+import Quickshell
+import Quickshell.Hyprland
 import "../../Components"
 import Jozet.System 1.0
-import Quickshell
 
 Row {
     id: root
     spacing: 6
     property int workspaceCount: 10
-    
-    property var currentMonitor: SystemManager.workspaces.length > 0 ? SystemManager.workspaces[0] : null
-    
+
+    property var focusedMonitor: {
+        var name = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : ""
+        var monitors = SystemManager.workspaces || []
+        for (var i = 0; i < monitors.length; i++) {
+            if (monitors[i].name === name) return monitors[i]
+        }
+        return monitors.length > 0 ? monitors[0] : null
+    }
+    property string focusedMonitorName: focusedMonitor ? focusedMonitor.name : ""
+
     property bool compactMode: SystemManager.getSetting("theme.panel.compact")
-    
-    property bool isSpecialActive: !!(currentMonitor && currentMonitor.specialWorkspace && currentMonitor.specialWorkspace.active)
-    property int activeWorkspaceId: currentMonitor && currentMonitor.activeWorkspace ? currentMonitor.activeWorkspace.id : 1
-    property string activeSpecialName: currentMonitor && currentMonitor.specialWorkspace ? currentMonitor.specialWorkspace.name : ""
+
+    property bool isSpecialActive: !!(focusedMonitor && focusedMonitor.specialWorkspace && focusedMonitor.specialWorkspace.active)
+    property int activeWorkspaceId: focusedMonitor && focusedMonitor.activeWorkspace ? focusedMonitor.activeWorkspace.id : 1
+    property string activeSpecialName: focusedMonitor && focusedMonitor.specialWorkspace ? focusedMonitor.specialWorkspace.name : ""
 
     Connections {
         target: SystemManager
         function onRiceSettingsChanged() {
             compactMode = SystemManager.getSetting("theme.panel.compact") === true
         }
+    }
+
+    function monitorOfWorkspaceIn(wsId, monitors) {
+        for (var m = 0; m < monitors.length; m++) {
+            var mon = monitors[m]
+            var wss = mon.workspaces || []
+            for (var w = 0; w < wss.length; w++) {
+                if (wss[w].id === wsId) return mon
+            }
+            if (mon.activeWorkspace && mon.activeWorkspace.id === wsId) return mon
+        }
+        return null
+    }
+
+    function workspaceHasWindowsIn(wsId, monitors) {
+        for (var m = 0; m < monitors.length; m++) {
+            var wss = monitors[m].workspaces || []
+            for (var w = 0; w < wss.length; w++) {
+                if (wss[w].id === wsId) return true
+            }
+        }
+        return false
     }
 
     function toRomanNumber (number){
@@ -37,13 +68,16 @@ Row {
         Rectangle {
             required property int index  
             property int wsId: index + 1
-            
-            property bool hasWindows: {
-                if (!root.currentMonitor || !root.currentMonitor.workspaces) return false;
-                var ws = root.currentMonitor.workspaces.find(w => w.id === wsId);
-                return !!(ws && ws.apps && ws.apps.length > 0);
+
+            property var ownerMonitor: {
+                var monitors = SystemManager.workspaces || []
+                return root.monitorOfWorkspaceIn(wsId, monitors)
             }
-            
+            property bool onOtherMonitor: ownerMonitor && ownerMonitor.name !== root.focusedMonitorName
+            property bool hasWindows: {
+                var monitors = SystemManager.workspaces || []
+                return root.workspaceHasWindowsIn(wsId, monitors)
+            }
             property bool isActive: wsId === root.activeWorkspaceId
 
             visible: !root.isSpecialActive && (root.compactMode ? (isActive || hasWindows) : true)
@@ -51,14 +85,18 @@ Row {
             width: isActive ? 25 : 10
             height: 10
             radius: 5
-            color: isActive ? Theme.color_a_text : (hasWindows ? Theme.light_4 : "transparent")
+            color: onOtherMonitor
+                ? Theme.color_3
+                : (isActive ? Theme.color_a_text : (hasWindows ? Theme.light_4 : "transparent"))
             border {
-                width: hasWindows ? 0 : 1
-                color: Theme.light_4
+                width: onOtherMonitor ? 1 : (hasWindows ? 0 : 1)
+                color: onOtherMonitor ? Theme.color_3 : Theme.light_4
             }
+            opacity: onOtherMonitor ? 0.45 : 1.0
 
             Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutQuad } }
-            Behavior on color { ColorAnimation { duration: 250 } } 
+            Behavior on color { ColorAnimation { duration: 250 } }
+            Behavior on opacity { NumberAnimation { duration: 250 } }
             
             MouseArea {
                 anchors.fill: parent

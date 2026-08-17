@@ -1,3 +1,5 @@
+//! IconTheme Papirus
+
 import Quickshell
 import QtQuick
 import Quickshell.Io

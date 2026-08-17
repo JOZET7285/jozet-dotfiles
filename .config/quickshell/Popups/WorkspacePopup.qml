@@ -11,38 +11,67 @@ import Jozet.System 1.0
 BasePopup {
     id: workspacesPopup
 
-    property var currentMonitor: {
-        var screenName = modelData ? modelData.name : ""
-        for (var i = 0; i < SystemManager.workspaces.length; i++) {
-            if (SystemManager.workspaces[i].name === screenName) return SystemManager.workspaces[i]
+    property var allWorkspaces: {
+        var result = []
+        var monitors = SystemManager.workspaces || []
+        for (var m = 0; m < monitors.length; m++) {
+            var mon = monitors[m]
+            var wss = mon.workspaces || []
+            for (var w = 0; w < wss.length; w++) {
+                var ws = wss[w]
+                result.push({
+                    "id": ws.id,
+                    "name": ws.name,
+                    "apps": ws.apps,
+                    "monitorName": mon.name,
+                    "monitorWidth": mon.width,
+                    "monitorHeight": mon.height,
+                    "monitorX": mon.x,
+                    "monitorY": mon.y
+                })
+            }
         }
-        return null
+        return result
     }
 
-    property int openWorkspaceCount: currentMonitor && currentMonitor.workspaces ? currentMonitor.workspaces.length : 0
-    customWidth: {
+    property int openWorkspaceCount: allWorkspaces.length
+    property real popupScale: 1.0
+    property int cardWidth: Math.round(300 * popupScale)
+    property int logicalWidth: {
         var cols = Math.max(2, Math.min(5, openWorkspaceCount))
-        return cols * 300 + (cols - 1) * 15 + 20
+        return cols * cardWidth + (cols - 1) * Math.round(15 * popupScale) + 20
     }
+    customWidth: logicalWidth
     
     property string selectedWindowAddress: ""
     property var workspaceAppCounts: {
         var counts = {}
-        if (currentMonitor && currentMonitor.workspaces) {
-            for (var w = 0; w < currentMonitor.workspaces.length; w++) {
-                var ws = currentMonitor.workspaces[w]
+        var monitors = SystemManager.workspaces || []
+        for (var m = 0; m < monitors.length; m++) {
+            var wss = monitors[m].workspaces || []
+            for (var w = 0; w < wss.length; w++) {
+                var ws = wss[w]
                 if (ws) counts[ws.id] = ws.apps ? ws.apps.length : 0
             }
         }
         return counts
     }
 
-    ipcTarget: "workspacePopup-" + (currentMonitor ? currentMonitor.name : "")
+    ipcTarget: "workspacePopup-" + (modelData ? modelData.name : "")
 
     onOpenChanged: if (open) selectedWindowAddress = ""
 
     function selectWindow(address) {
         selectedWindowAddress = (selectedWindowAddress === address) ? "" : address
+    }
+    function findByClass(className) {
+        if (!className) return null
+        var apps = DesktopEntries.applications.values || []
+        for (var i = 0; i < apps.length; i++) {
+            var e = apps[i]
+            if (e && e.startupClass && e.startupClass === className) return e
+        }
+        return DesktopEntries.heuristicLookup(className) || null
     }
     function moveWindowToWorkspace(address, workspaceId) {
         var wsSelector = typeof workspaceId === "number" ? workspaceId : `'${workspaceId}'`
@@ -65,18 +94,18 @@ BasePopup {
 
             GridLayout {
                 columns: Math.max(2, Math.min(5, workspacesPopup.openWorkspaceCount))
-                rowSpacing: 15
-                columnSpacing: 15
+                rowSpacing: 15 * workspacesPopup.popupScale
+                columnSpacing: 15 * workspacesPopup.popupScale
                 
                 Repeater {
-                    model: currentMonitor ? currentMonitor.workspaces : []
+                    model: workspacesPopup.allWorkspaces
                     
                     delegate: Rectangle {
                         id: workspaceItem
-                        Layout.preferredWidth: 300
-                        Layout.preferredHeight: workspaceContent.implicitHeight + 20
+                        Layout.preferredWidth: workspacesPopup.cardWidth
+                        Layout.preferredHeight: workspaceContent.implicitHeight + Math.round(20 * workspacesPopup.popupScale)
                         color: Theme.color_2
-                        radius: 12
+                        radius: Math.round(12 * workspacesPopup.popupScale)
 
                         MouseArea {
                             anchors.fill: parent
@@ -86,26 +115,26 @@ BasePopup {
                         ColumnLayout {
                             id: workspaceContent
                             anchors.fill: parent
-                            anchors.margins: 10
-                            spacing: 8
+                            anchors.margins: 10 * workspacesPopup.popupScale
+                            spacing: 8 * workspacesPopup.popupScale
 
                             Text {
                                 text: "Workspace " + modelData.id 
                                 color: Theme.text_color
                                 font.bold: true
-                                font.pixelSize: 14 
+                                font.pixelSize: 14 * workspacesPopup.popupScale
                             }
                             
                             Rectangle {
                                 id: workspaceRepresent
                                 Layout.fillWidth: true
-                                Layout.preferredHeight: width * (currentMonitor.height / currentMonitor.width)
+                                Layout.preferredHeight: width * (modelData.monitorHeight / modelData.monitorWidth)
                                 clip: true
                                 color: Theme.color_3
-                                radius: 12
-                                readonly property real wsScaleFactor: width / currentMonitor.width
-                                readonly property int wsMonitorX: currentMonitor.x
-                                readonly property int wsMonitorY: currentMonitor.y
+                                radius: Math.round(12 * workspacesPopup.popupScale)
+                                readonly property real wsScaleFactor: width / modelData.monitorWidth
+                                readonly property int wsMonitorX: modelData.monitorX
+                                readonly property int wsMonitorY: modelData.monitorY
 
                                 MouseArea {
                                     anchors.fill: parent
@@ -115,8 +144,9 @@ BasePopup {
                                 Repeater {
                                     model: modelData.apps
                                     delegate: Rectangle {
+                                        id: windowRect
                                         color: Theme.color_1
-                                        radius: 8
+                                        radius: Math.round(8 * workspacesPopup.popupScale)
                                         z: isSelected ? 100 : 0
 
                                         x: (modelData.x - workspaceRepresent.wsMonitorX) * workspaceRepresent.wsScaleFactor
@@ -134,12 +164,31 @@ BasePopup {
                                         Behavior on border.color { ColorAnimation { duration: 150 } }
                                         Behavior on border.width { NumberAnimation { duration: 150 } }
 
-                                        Text {
-                                            id: titleApp
+                                        Column {
                                             anchors.centerIn: parent
-                                            text: modelData.class
-                                            color: Theme.text_color
-                                            font.pixelSize: 13 
+                                            spacing: Math.round(3 * workspacesPopup.popupScale)
+
+                                            Image {
+                                                id: winIcon
+                                                anchors.horizontalCenter: parent.horizontalCenter
+                                                visible: windowRect.height > Math.round(30 * workspacesPopup.popupScale)
+                                                width: Math.min(Math.round(18 * workspacesPopup.popupScale), Math.round(windowRect.height * 0.32))
+                                                height: width
+                                                source: {
+                                                    var entry = workspacesPopup.findByClass(modelData.class)
+                                                    return Quickshell.iconPath(entry && entry.icon ? entry.icon : "application-x-executable")
+                                                }
+                                                fillMode: Image.PreserveAspectFit
+                                                asynchronous: true
+                                            }
+
+                                            Text {
+                                                id: titleApp
+                                                anchors.horizontalCenter: parent.horizontalCenter
+                                                text: modelData.class
+                                                color: Theme.text_color
+                                                font.pixelSize: 13 * workspacesPopup.popupScale
+                                            }
                                         }
 
                                         MouseArea {
