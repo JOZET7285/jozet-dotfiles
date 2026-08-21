@@ -26,48 +26,43 @@ BasePrincipalPopup {
     popupContent: Component {
         Item {
             width: networkPopup.width
-            height: networkPopup.connection.type === "wifi" ? (networkPopup.connection.status === "up" ? 550 : 220) : 220
+            height: networkPopup.connection.type === "wifi" ? (networkPopup.connection.status === "up" ? 550 : 150) : (networkPopup.connection.status === "up" ? 220 : 120)
             Behavior on height { NumberAnimation { duration: 180; easing.type: Easing.InOutQuad } }
 
             ColumnLayout {
                 anchors.fill: parent
                 anchors.margins: 10
                 spacing: 10
-
-                Text {
-                    text: "Network Connections"
-                    color: Theme.text_color
-                    font.pixelSize: 15
-                    font.bold: true
+                Item {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 22
-                }
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: false
-                    Layout.preferredHeight: 110
-                    spacing: 10
-
-                    NetworkActiveBtn {
-                        id: activeNetBtn
-                        connection: networkPopup.connection
-                    }
-
-                    Rectangle {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        Layout.preferredWidth: 7
-                        Layout.preferredHeight: 2
-                        color: Theme.color_2
-                        radius: 15
-
-                        NetworkDetails {
-                            id: infoConnection
-                            anchors.fill: parent
-                            anchors.margins: 10
+                    RowLayout {
+                        anchors.fill: parent
+                        Text {
+                            text: "Network"
+                            color: Theme.text_color
+                            font.pixelSize: 15
+                            font.bold: true
+                        }
+                        NetworkActiveBtn {
+                            id: activeNetBtn
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
                             connection: networkPopup.connection
                         }
+                    }
+                }
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: infoConnection.implicitHeight + 10
+                    color: Theme.color_2
+                    radius: 15
+                    visible: connection.status === "up"
+                    NetworkDetails {
+                        id: infoConnection
+                        anchors.fill: parent
+                        anchors.centerIn: parent
+                        connection: networkPopup.connection
                     }
                 }
 

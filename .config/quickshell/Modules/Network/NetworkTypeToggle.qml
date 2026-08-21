@@ -40,16 +40,45 @@ Rectangle {
 
                 Behavior on color { ColorAnimation { duration: 250; easing.type: Easing.InOutQuad } }
                 Behavior on border.color { ColorAnimation { duration: 200; easing.type: Easing.InOutQuad } }
+                Item {
+                    id: buttonContent
+                    anchors.fill: parent
 
-                Text {
-                    text: modelData.label
-                    anchors.centerIn: parent
-                    font.pixelSize: 14
-                    font.bold: true
-                    color: buttonDelegate.isActive ? Theme.color_g_text : Theme.text_color
+                    RowLayout {
+                        anchors.fill: parent
+
+                        Text {
+                            id: wifiIcon
+                            readonly property bool isWifi: modelData.name === "wifi"
+                            readonly property bool shouldShow: isWifi && connection.type === "wifi" && mouseArea.containsMouse
+
+                            visible: isWifi && connection.type === "wifi"
+                            opacity: shouldShow ? 1.0 : 0.0
+                            
+                            Layout.leftMargin: 15
+                            
+                            text: "\uf021"
+                            font.pixelSize: 15
+                            font.bold: true
+                            color: buttonDelegate.isActive ? Theme.color_g_text : Theme.text_color
+                            
+                            Behavior on color { ColorAnimation { duration: 250; easing.type: Easing.InOutQuad } }
+                            Behavior on opacity { NumberAnimation { duration: 350; easing.type: Easing.OutQuad } }
+                        }
+                    }
                     
-                    Behavior on color { ColorAnimation { duration: 250; easing.type: Easing.InOutQuad } }
+                    Text {
+                        anchors.centerIn: parent
+                        text: modelData.label
+                        font.pixelSize: 14
+                        font.bold: true
+                        color: buttonDelegate.isActive ? Theme.color_g_text : Theme.text_color
+                        
+                        Behavior on color { ColorAnimation { duration: 250; easing.type: Easing.InOutQuad } }
+                    }
                 }
+
+   
 
                 MouseArea {
                     id: mouseArea

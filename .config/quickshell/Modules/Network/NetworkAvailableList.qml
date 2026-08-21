@@ -10,7 +10,7 @@ Rectangle {
     Layout.fillWidth: true
     Layout.fillHeight: true
     clip: true
-    color: Theme.color_2
+    color: "transparent"
     radius: 15
     property bool isWifiTab: connection.type === "wifi"
     visible: isWifiTab
@@ -40,12 +40,12 @@ Rectangle {
                 width: parent.width
                 height: verifyConnect.visible ? 35 + 35 : 35
                 opacity: maNetworkBtn.containsMouse ? 0.6 : 1
-                color: Theme.color_1_solid
+                color: Theme.color_2
                 border {
                         width: 1
-                        color: modelData.connected ? Theme.color_a_text : Theme.color_1_solid
+                        color: modelData.connected ? Theme.color_a_text : Theme.color_2
                     }
-                radius: 8
+                radius: 4
                 
                 Behavior on color { ColorAnimation { duration: 200; easing.type: Easing.InOutQuad }}
                 Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.InOutQuad }}
@@ -85,7 +85,7 @@ Rectangle {
                         background: Rectangle {
                             implicitWidth: 280 * scaleFactor
                             implicitHeight: 30
-                            color: passwordField.activeFocus ? Theme.color_3 : Theme.color_2
+                            color: passwordField.activeFocus ? Theme.color_4 : Theme.color_3
                             radius: 10
                             
                             border.color: {

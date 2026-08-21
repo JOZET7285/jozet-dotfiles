@@ -53,10 +53,12 @@ Item {
             property var device: modelData
             property bool isConnecting: availableList.connectingAddress === device.address
             property bool isPaired: device.paired
-
+            opacity: hovered ? 0.7 : 1.0
             width: listView.width - 15 
             height: 50
             enabled: !isConnecting && availableList.connectingAddress === ""
+
+            Behavior on opacity { NumberAnimation { duration: 150 } }
 
             contentItem: RowLayout {
                 anchors.fill: parent
@@ -130,9 +132,7 @@ Item {
             }
 
             background: Rectangle {
-                color: isConnecting ? Theme.color_a_text : 
-                    (parent.down ? Theme.color_2 : 
-                    (parent.hovered ? Theme.color_3 : Theme.color_2))
+                color: isConnecting ? Theme.color_a_text : Theme.color_2 
                 border.color: isConnecting ? Theme.color_a_text : Theme.color_1
                 border.width: isConnecting ? 2 : 1
                 radius: 8
