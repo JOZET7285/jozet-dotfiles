@@ -92,10 +92,13 @@ SystemManager::SystemManager(QObject *parent) : QObject(parent)
     });
 
     connect(&m_notifyReader, &NotifyReader::notificationClosed, this, [this](uint id, uint reason) {
-        for (int i = 0; i < m_notifications.size(); ++i) {
-            if (m_notifications[i].toMap()["id"].toUInt() == id) {
-                m_notifications.removeAt(i);
-                break;
+        // reason 1 = expiración: la notificación se conserva en el historial.
+        if (reason != 1) {
+            for (int i = 0; i < m_notifications.size(); ++i) {
+                if (m_notifications[i].toMap()["id"].toUInt() == id) {
+                    m_notifications.removeAt(i);
+                    break;
+                }
             }
         }
         emit notificationClosed(id, reason);
@@ -777,6 +780,11 @@ void SystemManager::setDoNotDisturb(bool dnd)
 void SystemManager::closeNotification(uint id)
 {
     m_notifyReader.CloseNotification(id);
+}
+
+void SystemManager::expireNotification(uint id)
+{
+    m_notifyReader.expireNotification(id);
 }
 
 void SystemManager::invokeNotificationAction(uint id, const QString &actionKey)

@@ -9,7 +9,7 @@ import "Popups"
 import "Islands"
 import "Settings"
 import Jozet.System 1.0
-
+ 
 PanelWindow {
     id: rootUISys
     property string currentTime: "00:00"

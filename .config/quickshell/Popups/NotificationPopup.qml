@@ -22,19 +22,26 @@ BasePopupBottom {
             if (SystemManager.doNotDisturb) return;
 
             let notif = SystemManager.latestNotification;
+
+            const imgs = (notif.images && notif.images.length) ? notif.images : [];
+            const acts = (notif.actions && notif.actions.length) ? notif.actions : [];
+
+            // Los arrays se guardan como JSON para que ListModel no los
+            // convierta en sub-modelos ilegibles desde el delegate.
             notificationModel.insert(0, {
                 "notifId": notif.id,
                 "appName": notif.appName,
                 "summary": notif.summary,
                 "body": notif.body,
-                "appIcon": notif.appIcon,
-                "actions": notif.actions,
-                "imagePath": notif.imagePath, 
-                "imageData": notif.imageData  
+                "actionsJson": JSON.stringify(acts),
+                "imagesJson": JSON.stringify(imgs),
+                "appIcon": notif.appIcon
             });
         }
 
-        function onNotificationClosed(id) {
+        function onNotificationClosed(id, reason) {
+            if (reason === 1) return; // expirada: se conserva en el centro
+
             for (let i = 0; i < notificationModel.count; i++) {
                 if (notificationModel.get(i).notifId === id) {
                     notificationModel.remove(i, 1);
@@ -130,165 +137,27 @@ BasePopupBottom {
                     spacing: 8
                     model: notificationModel
 
-                    delegate: Rectangle {
-                        id: notifItem
-                        property var actions: model.actions
-                        property var parentNotifId: model.notifId
-                        property bool displayed: false
-
+                    delegate: NotificationCard {
                         width: notifList.width
-                        height: 70 + (displayed ? dynamicContent.implicitHeight : 0)
-                        radius: 12
-                        color: Theme.color_2
 
-                        Behavior on height { NumberAnimation { duration: 200 } }
+                        notifId: model.notifId
+                        appName: model.appName
+                        summary: model.summary
+                        body: model.body
+                        appIcon: model.appIcon
+                        actions: JSON.parse(model.actionsJson || "[]")
+                        imagesList: JSON.parse(model.imagesJson || "[]")
 
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.margins: 10
-                            spacing: 10
+                        onCloseRequested: SystemManager.closeNotification(model.notifId)
 
-                            Rectangle {
-                                width: 36
-                                height: 36
-                                radius: 8
-                                color: Theme.color_3
-                                Layout.alignment: Qt.AlignTop
-                                visible: model.appIcon !== undefined && model.appIcon !== ""
+                        onActivateRequested: (key) => {
+                            SystemManager.invokeNotificationAction(model.notifId, key);
+                            SystemManager.closeNotification(model.notifId);
+                        }
 
-                                Image {
-                                    anchors.fill: parent
-                                    anchors.margins: 4
-                                    source: (model.appIcon !== undefined && model.appIcon !== "") 
-                                            ? Quickshell.iconPath(model.appIcon) 
-                                            : ""
-                                    fillMode: Image.PreserveAspectFit
-                                }
-                            }
-
-                            ColumnLayout {
-                                Layout.fillWidth: true
-                                spacing: 4
-
-                                Text {
-                                    text: model.summary !== undefined && model.summary !== "" ? model.summary : model.appName
-                                    color: Theme.color_a_text
-                                    font.pixelSize: 13
-                                    font.bold: true
-                                    elide: Text.ElideRight
-                                    Layout.fillWidth: true
-                                    Layout.alignment: Qt.AlignTop
-                                }
-
-                                Text {
-                                    Layout.alignment: Qt.AlignTop
-                                    text: model.body
-                                    color: Theme.text_color
-                                    font.pixelSize: 11
-                                    elide: Text.ElideRight
-                                    maximumLineCount: displayed ? 10 : 2 
-                                    wrapMode: Text.WordWrap
-                                    Layout.fillWidth: true
-                                }
-
-                                ColumnLayout {
-                                    id: dynamicContent
-                                    Layout.fillWidth: true
-                                    spacing: 6
-                                    visible: notifItem.displayed 
-
-                                    Rectangle {
-                                        Layout.fillWidth: true 
-                                        Layout.preferredHeight: visible ? 120 : 0
-                                        radius: 8
-                                        color: Theme.color_3
-                                        visible: (model.imagePath !== undefined && model.imagePath !== "") || 
-                                                (model.imageData !== undefined && model.imageData !== "") ? 1 : 0
-
-                                        Behavior on Layout.preferredHeight { NumberAnimation { duration: 250 } }
-
-                                        Image {
-                                            anchors.fill: parent
-                                            anchors.margins: 4
-                                            source: (model.imagePath !== undefined && model.imagePath !== "") ? 
-                                                model.imagePath : (model.imageData !== undefined && model.imageData !== "") ? 
-                                                "data:image/png;base64," + model.imageData : ""
-                                            fillMode: Image.PreserveAspectFit
-                                        }
-                                    }
-
-                                    RowLayout {
-                                        Layout.fillWidth: true
-                                        Layout.preferredHeight: (actions.count > 0) ? 30 : 0
-                                        visible: actions.count > 0
-
-                                        Repeater { 
-                                            model: actions
-                                            delegate: Rectangle {
-                                                Layout.fillWidth: true
-                                                Layout.preferredHeight: 26
-                                                color: actionMouse.containsMouse ? Theme.color_4 : Theme.color_3
-                                                radius: 4
-                                                
-                                                Text {
-                                                    text: model.label
-                                                    anchors.centerIn: parent
-                                                    color: Theme.color_a_text
-                                                    font.bold: true
-                                                    font.pixelSize: 11
-                                                }
-                                                
-                                                MouseArea {
-                                                    id: actionMouse
-                                                    anchors.fill: parent
-                                                    hoverEnabled: true
-                                                    onClicked: {
-                                                        SystemManager.invokeNotificationAction(parentNotifId, model.key)
-                                                        SystemManager.closeNotification(parentNotifId)
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-
-                            ColumnLayout {
-                                Layout.alignment: Qt.AlignTop
-                                spacing: 12
-
-                                Text {
-                                    text: "✕"
-                                    color: Theme.text_color_secondary
-                                    font.pixelSize: 14
-                                    Layout.alignment: Qt.AlignHCenter
-                                    MouseArea {
-                                        anchors.fill: parent
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: {
-                                            SystemManager.closeNotification(model.notifId)
-                                            notificationModel.remove(index, 1)
-                                        }
-                                    }
-                                }
-
-                                Text {
-                                    text: notifItem.displayed ? "\uf106" : "\uf107"
-                                    color: Theme.text_color_secondary
-                                    font.family: "FontAwesome" 
-                                    font.pixelSize: 14
-                                    Layout.alignment: Qt.AlignHCenter
-                                    
-                                    visible: model.imagePath || model.imageData || model.actions
-                                    MouseArea {
-                                        anchors.fill: parent
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: {
-                                            notifItem.displayed = !notifItem.displayed
-                                        }
-                                    }
-                                }
-                            }
+                        onActionTriggered: (key) => {
+                            SystemManager.invokeNotificationAction(model.notifId, key);
+                            SystemManager.closeNotification(model.notifId);
                         }
                     }
 

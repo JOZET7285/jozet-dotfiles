@@ -5,4 +5,9 @@ BasePopup 1.0 BasePopup.qml
 BasePopupBottom 1.0 BasePopupBottom.qml
 BasePrincipalPopup 1.0 BasePrincipalPopup.qml
 OsdIndicator 1.0 OsdIndicator.qml
+NotificationCard 1.0 NotificationCard.qml
+LockCalendar 1.0 LockScreen/LockCalendar.qml
+LockNotifications 1.0 LockScreen/LockNotifications.qml
+LockMediaCard 1.0 LockScreen/LockMediaCard.qml
+LockStatsPanel 1.0 LockScreen/LockStatsPanel.qml
 singleton Theme 1.0 Theme.qml

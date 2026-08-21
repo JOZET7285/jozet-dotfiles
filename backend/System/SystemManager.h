@@ -273,6 +273,7 @@ public:
     bool doNotDisturb() const;
     void setDoNotDisturb(bool dnd);
     Q_INVOKABLE void closeNotification(uint id);
+    Q_INVOKABLE void expireNotification(uint id);
     Q_INVOKABLE void invokeNotificationAction(uint id, const QString &actionKey);
 
     // MEDIA -------------------------------------------------------

@@ -31,3 +31,5 @@ source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zs
 # ---------------------------------------------------------------------------
 eval "$(starship init zsh)"
 fastfetch
+export EDITOR="fresh"
+export VISUAL="fresh"

@@ -1,0 +1,108 @@
+import QtQuick
+import QtQuick.Layouts
+import ".."
+
+ColumnLayout {
+    id: calendarRoot
+
+    property int currentMonth: new Date().getMonth()
+    property int currentYear: new Date().getFullYear()
+
+    ListModel { id: calendarModel }
+
+    function generateMonth(month, year) {
+        calendarModel.clear();
+
+        let firstDay = new Date(year, month, 1).getDay();
+        firstDay = firstDay === 0 ? 6 : firstDay - 1;
+
+        let daysInMonth = new Date(year, month + 1, 0).getDate();
+        let daysInPrevMonth = new Date(year, month, 0).getDate();
+
+        for (let i = firstDay - 1; i >= 0; i--) {
+            calendarModel.append({
+                "dayText": (daysInPrevMonth - i).toString(),
+                "isCurrentMonth": false,
+                "isToday": false
+            });
+        }
+
+        let today = new Date();
+        for (let i = 1; i <= daysInMonth; i++) {
+            let isToday = (i === today.getDate() && month === today.getMonth() && year === today.getFullYear());
+            calendarModel.append({
+                "dayText": i.toString(),
+                "isCurrentMonth": true,
+                "isToday": isToday
+            });
+        }
+
+        let totalCells = 42;
+        let remaining = totalCells - calendarModel.count;
+        for (let i = 1; i <= remaining; i++) {
+            calendarModel.append({
+                "dayText": i.toString(),
+                "isCurrentMonth": false,
+                "isToday": false
+            });
+        }
+    }
+
+    Component.onCompleted: generateMonth(currentMonth, currentYear)
+
+    Rectangle {
+        Layout.fillWidth: true
+        Layout.preferredHeight: 20
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0.0; color: "transparent" }
+            GradientStop { position: 0.05; color: Theme.color_a_text }
+            GradientStop { position: 0.95; color: Theme.color_a_text }
+            GradientStop { position: 1.0; color: "transparent" }
+        }
+        RowLayout {
+            anchors.fill: parent
+            spacing: 0
+            Repeater {
+                model: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+                Text {
+                    Layout.fillWidth: true
+                    text: modelData
+                    horizontalAlignment: Text.AlignHCenter
+                    font.bold: true
+                    color: Theme.color_1
+                }
+            }
+        }
+    }
+
+    GridLayout {
+        id: calendarGrid
+        Layout.fillWidth: true
+        Layout.preferredHeight: 120
+        columns: 7
+        rowSpacing: 10
+        columnSpacing: 0
+
+        Repeater {
+            model: calendarModel
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 20
+                color: model.isToday ? Theme.color_a_text : "transparent"
+                radius: 5
+                Text {
+                    anchors.centerIn: parent
+                    text: model.dayText
+                    font.bold: model.isToday
+                    color: {
+                        if (model.isToday) return Theme.color_1;
+                        if (!model.isCurrentMonth) return Theme.color_3;
+                        return Theme.text_color;
+                    }
+                }
+            }
+        }
+    }
+}

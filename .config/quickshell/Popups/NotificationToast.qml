@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 import Jozet.System 1.0
 import "../Components"
@@ -26,13 +25,18 @@ Item {
                 toastModel.remove(toastModel.count - 1, 1);
 
             const notif = SystemManager.latestNotification;
+            const imgs = (notif.images && notif.images.length) ? notif.images : [];
+            const acts = (notif.actions && notif.actions.length) ? notif.actions : [];
+
             toastModel.append({
                 "toastKey": Date.now().toString() + "-" + toastModel.count,
                 "notifId": notif.id,
                 "appName": notif.appName,
                 "appIcon": notif.appIcon,
                 "summary": notif.summary,
-                "body": notif.body
+                "body": notif.body,
+                "actionsJson": JSON.stringify(acts),
+                "imagesJson": JSON.stringify(imgs)
             });
         }
 
@@ -58,21 +62,16 @@ Item {
         Repeater {
             model: toastModel
 
-            delegate: Rectangle {
-                id: card
+            delegate: Item {
+                id: toastWrapper
                 required property var model
                 required property int index
 
                 width: toastRoot.toastWidth
-                height: 68
-                radius: 12
-                color: Theme.color_1_solid
-                border.color: Theme.color_3_solid
-                border.width: 1
+                height: toastCard.height
 
                 property bool dismissing: false
                 property bool hovered: false
-                property bool closeAfterDismiss: false
                 property int nid: model.notifId
 
                 opacity: dismissing ? 0 : 1
@@ -82,107 +81,88 @@ Item {
                 Behavior on y { NumberAnimation { duration: 200; easing.type: Easing.InCubic } }
 
                 HoverHandler {
-                    onHoveredChanged: card.hovered = hovered
+                    onHoveredChanged: toastWrapper.hovered = hovered
                 }
 
                 Timer {
                     id: dismissTimer
                     interval: toastRoot.toastDisplayTime
                     repeat: false
-                    running: !card.dismissing && !card.hovered
-                    onTriggered: card.startDismiss(false)
+                    running: !toastWrapper.dismissing && !toastWrapper.hovered
+                    onTriggered: toastWrapper.startDismiss(false)
                 }
 
                 Timer {
                     id: finishTimer
+                    property bool manualClose: false
                     interval: 240
                     repeat: false
                     onTriggered: {
                         for (let i = toastModel.count - 1; i >= 0; i--) {
-                            if (toastModel.get(i).toastKey === card.model.toastKey) {
+                            if (toastModel.get(i).toastKey === toastWrapper.model.toastKey) {
                                 toastModel.remove(i, 1);
                                 break;
                             }
                         }
-                        if (card.closeAfterDismiss)
-                            SystemManager.closeNotification(card.nid);
+                        // Spec: ✕ o acción = descarte real (reason 2);
+                        // expiración automática = reason 1 (se conserva en el centro).
+                        if (manualClose)
+                            SystemManager.closeNotification(toastWrapper.nid);
+                        else
+                            SystemManager.expireNotification(toastWrapper.nid);
                     }
                 }
 
-                function startDismiss(closeNotif) {
+                function startDismiss(manual) {
                     if (dismissing) return;
-                    closeAfterDismiss = closeNotif;
                     dismissing = true;
                     dismissTimer.stop();
+                    finishTimer.manualClose = manual;
                     finishTimer.start();
                 }
 
                 Rectangle {
-                    anchors.left: parent.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 3
-                    height: parent.height - 20
-                    radius: 2
-                    color: Theme.color_a_text
+                    id: toastChrome
+                    anchors.fill: parent
+                    radius: 12
+                    color: Theme.color_1_solid
+                    border.color: Theme.color_3_solid
+                    border.width: 1
                 }
 
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.margins: 10
-                    spacing: 10
+                NotificationCard {
+                    id: toastCard
+                    width: parent.width
+                    color: "transparent"
+                    radius: 0
+                    collapsedHeight: 68
+                    cardClickAction: "expand"
 
-                    Rectangle {
-                        width: 36
-                        height: 36
-                        radius: 8
-                        color: Theme.color_3
-                        visible: model.appIcon !== undefined && model.appIcon !== ""
+                    notifId: toastWrapper.model.notifId
+                    appName: toastWrapper.model.appName
+                    summary: toastWrapper.model.summary
+                    body: toastWrapper.model.body
+                    appIcon: toastWrapper.model.appIcon
+                    actions: JSON.parse(toastWrapper.model.actionsJson || "[]")
+                    imagesList: JSON.parse(toastWrapper.model.imagesJson || "[]")
 
-                        Image {
-                            anchors.fill: parent
-                            anchors.margins: 5
-                            source: (model.appIcon !== undefined && model.appIcon !== "")
-                                    ? Quickshell.iconPath(model.appIcon)
-                                    : ""
-                            fillMode: Image.PreserveAspectFit
-                        }
+                    onCloseRequested: toastWrapper.startDismiss(true)
+
+                    onActionTriggered: (key) => {
+                        SystemManager.invokeNotificationAction(toastWrapper.nid, key);
+                        toastWrapper.startDismiss(true);
                     }
+                }
 
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 2
-
-                        Text {
-                            text: model.summary !== undefined && model.summary !== "" ? model.summary : model.appName
-                            color: Theme.color_a_text
-                            font.pixelSize: 13
-                            font.bold: true
-                            elide: Text.ElideRight
-                            Layout.fillWidth: true
-                        }
-
-                        Text {
-                            text: model.body
-                            color: Theme.text_color
-                            font.pixelSize: 11
-                            maximumLineCount: 2
-                            wrapMode: Text.WordWrap
-                            elide: Text.ElideRight
-                            Layout.fillWidth: true
-                        }
-                    }
-
-                    Text {
-                        text: "✕"
-                        color: Theme.text_color_secondary
-                        font.pixelSize: 13
-
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: card.startDismiss(true)
-                        }
-                    }
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.top: parent.top
+                    anchors.topMargin: 10
+                    width: 3
+                    height: 48
+                    radius: 2
+                    color: Theme.color_a_text
+                    z: 2
                 }
             }
         }

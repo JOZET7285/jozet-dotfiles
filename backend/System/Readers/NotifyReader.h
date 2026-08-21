@@ -4,6 +4,7 @@
 #include <QVariantMap>
 #include <QStringList>
 #include <QtDBus/QDBusConnection>
+#include <QDBusVariant>
 
 namespace jozet {
 
@@ -17,6 +18,11 @@ public:
 
     void invokeAction(uint id, const QString &actionKey) {
         emit ActionInvoked(id, actionKey);
+    }
+
+    // Cierre por expiración (reason 1 según la spec); no expone CloseNotification de D-Bus.
+    void expireNotification(uint id) {
+        emit notificationClosed(id, 1);
     }
 
 public slots:
