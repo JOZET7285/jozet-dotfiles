@@ -8,10 +8,50 @@ import "../Components"
 import "../Popups"
 import "../Modules/Network"
 import "../Modules/Panel"
+import QtQuick.Shapes
 import Jozet.System 1.0
 
 Rectangle {
     id: rightLand
+
+    InverseCornerRadius {
+        anchors {
+            top: parent.top
+            right: parent.left
+            rightMargin: -2
+        }
+        customWidth: 40
+        customHeight: 20
+        xi: 40
+        yi: 0
+        x1: 40
+        y1: 20
+        x2: 0
+        y2: 0
+        transformOrigin: Item.TopRight
+        scale: !floatingMode && roundedCorners ? 1 : 0
+        visible: scale > 0.3 && !floatingMode
+        Behavior on scale { NumberAnimation { duration: 400 } }
+    }
+    InverseCornerRadius {
+        anchors {
+            top: parent.bottom
+            right: parent.right
+            topMargin: -2
+        }
+        customWidth: 30
+        customHeight: 30
+        xi: 30
+        yi: 0
+        x1: 30
+        y1: 30
+        x2: 0
+        y2: 0
+        transformOrigin: Item.TopRight
+        scale: !floatingMode && roundedCorners ? 1 : 0
+        visible: scale > 0.3 && !floatingMode 
+        Behavior on scale { NumberAnimation { duration: 400 } }
+    }
 
     property int marginScaled: 15 * scaleFactor
     property bool compactMode: SystemManager.getSetting("theme.panel.compact") === true

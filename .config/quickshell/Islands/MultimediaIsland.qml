@@ -20,12 +20,21 @@ Rectangle {
     color: Theme.color_1_solid
     radius: floatingMode ? (roundedCorners ? 10 : 0) : 0
     topLeftRadius: roundedCorners ? (openPopup ? 10 : 30) : 0
-    topRightRadius: roundedCorners ? (openPopup ? 10 : 30) : 0
-    border.color: shinyEdge && active ? Theme.color_a_text : Theme.color_1
+    anchors.rightMargin: -2
+    border.color: {
+        if(shinyEdge) return Theme.color_a_text
+        else return  Theme.color_2
+    }
     border.width: 2
     visible: active
 
-    Behavior on height { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+    Behavior on height { 
+        SpringAnimation { 
+            duration: 350
+            spring: 3.0
+            damping: 0.27
+        } 
+    }
     Behavior on width { NumberAnimation { duration: 200 } }
     Behavior on color { ColorAnimation { duration: 250 } }
     Behavior on radius { NumberAnimation { duration: 250 } }

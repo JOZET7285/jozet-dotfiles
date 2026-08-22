@@ -8,8 +8,10 @@ import "../Components"
 import "../Components/Pills"
 import "../Popups"
 import Jozet.System 1.0
+import QtQuick.Shapes
 
 Rectangle {
+    id: centerLand
     property var centerActivePopup: null
     anchors {
         horizontalCenter: parent.horizontalCenter
@@ -24,6 +26,46 @@ Rectangle {
     border.color: shinyEdge ? Theme.color_a_text : Theme.color_1
     border.width: 2
     clip: true
+
+    InverseCornerRadius {
+        anchors {
+            top: parent.top
+            left: parent.right
+            leftMargin: -2
+        }
+        customWidth: 40
+        customHeight: 20
+        xi: 0
+        yi: 0
+        x1: 40
+        y1: 0
+        x2: 0
+        y2: 20
+        transformOrigin: Item.TopLeft
+        scale: !floatingMode && roundedCorners ? 1 : 0
+        visible: scale > 0.3 && !floatingMode 
+        Behavior on scale { NumberAnimation { duration: 400 } }
+    }
+    InverseCornerRadius {
+        anchors {
+            top: parent.top
+            right: parent.left
+            rightMargin: -2
+        }
+        customWidth: 40
+        customHeight: 20
+        xi: 40
+        yi: 0
+        x1: 40
+        y1: 20
+        x2: 0
+        y2: 0
+        transformOrigin: Item.TopRight
+        scale: !floatingMode && roundedCorners ? 1 : 0
+        visible: scale > 0.3 && !floatingMode 
+        Behavior on scale { NumberAnimation { duration: 400 } }
+    }
+
     Behavior on color { ColorAnimation { duration: 250 } }
     Behavior on y { NumberAnimation { duration: 250 } }
     Behavior on radius { NumberAnimation { duration: 250 } }
@@ -40,11 +82,10 @@ Rectangle {
             rightMargin: 15 * scaleFactor
         }
         Rectangle {
-            Layout.preferredWidth: pillTodayMa.containsMouse ? 180 : 170 
+            Layout.preferredWidth: 170 
             Layout.preferredHeight: 29 * scaleFactor
             color: "transparent"
             radius: 8 * scaleFactor
-            Behavior on Layout.preferredWidth { NumberAnimation { duration: 300; easing.type: Easing.InOutQuad}}
             RowLayout {
                 anchors.fill: parent
                 anchors.leftMargin: 15

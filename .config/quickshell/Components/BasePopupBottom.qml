@@ -126,12 +126,13 @@ FocusScope {
 
             ParallelAnimation {
                 id: openAnim
-                PropertyAnimation {
+                SpringAnimation {
                     target: container
                     property: "y"
                     to: 0
-                    duration: 220
-                    easing.type: Easing.OutCubic
+                    duration: 350
+                    spring: 3.5
+                    damping: 0.3
                 }
                 onStopped: { basePopupRoot.animating = false; }
             }

@@ -114,14 +114,15 @@ Item {
 
             ParallelAnimation {
                 id: openAnim
-                PropertyAnimation {
+                SpringAnimation {
                     target: container
                     property: "y"
                     to: 0
-                    duration: 220
-                    easing.type: Easing.OutCubic
+                    spring: 3.5
+                    damping: 0.3
+                    duration: 350
                 }
-                onStopped: { basePopupRoot.animating = false;}
+                onStopped: { basePopupRoot.animating = false; }
             }
 
             ParallelAnimation {

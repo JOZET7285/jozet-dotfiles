@@ -31,7 +31,13 @@ Rectangle {
                 color: isExpanded
                         ? Theme.color_3 : "transparent"
 
-                Behavior on Layout.preferredHeight { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+                Behavior on Layout.preferredHeight { 
+                    SpringAnimation { 
+                        duration: 250 
+                        spring: 3.0
+                        damping: 0.27 
+                    } 
+                }
                 Behavior on color { ColorAnimation { duration: 250 } }
 
                 ColumnLayout {

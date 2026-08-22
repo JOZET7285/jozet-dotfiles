@@ -10,4 +10,5 @@ LockCalendar 1.0 LockScreen/LockCalendar.qml
 LockNotifications 1.0 LockScreen/LockNotifications.qml
 LockMediaCard 1.0 LockScreen/LockMediaCard.qml
 LockStatsPanel 1.0 LockScreen/LockStatsPanel.qml
+InverseCornerRadius 1.0 InverseCornerRadius.qml
 singleton Theme 1.0 Theme.qml
