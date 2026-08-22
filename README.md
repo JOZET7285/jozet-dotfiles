@@ -4,8 +4,6 @@ My Hyprland setup: a custom panel/status bar built with **Quickshell**, backed b
 
 ## Preview
 
-Aquí puedes ver algunos componentes de la interfaz construidos con Quickshell:
-
 | | | |
 |:---:|:---:|:---:|
 | ![App Launcher](assets/AppLauncher.png) | ![Clipboard](assets/Clipboard.png) | ![Clock Popup](assets/ClockPopup.png) |
