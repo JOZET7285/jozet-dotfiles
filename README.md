@@ -2,6 +2,21 @@
 
 My Hyprland setup: a custom panel/status bar built with **Quickshell**, backed by a Qt6/C++ plugin that reads real-time system status (network, Bluetooth, volume, battery, temperature, CPU/RAM).
 
+## Preview
+
+Aquí puedes ver algunos componentes de la interfaz construidos con Quickshell:
+
+| | | |
+|:---:|:---:|:---:|
+| ![App Launcher](assets/AppLauncher.png) | ![Clipboard](assets/Clipboard.png) | ![Clock Popup](assets/ClockPopup.png) |
+| *App Launcher* | *Clipboard* | *Clock* |
+| ![Lock Screen](assets/LockScreen.png) | ![Media Popup](assets/MediaPopup.png) | ![Settings](assets/Settings.png) |
+| *Lock Screen* | *Media* | *Settings* |
+| ![Temp Monitor](assets/TempMonitor.png) | ![Today](assets/TodayPopup.png) | ![Wallpapers](assets/WallpapersPopup.png) |
+| *Temp Monitor* | *Today* | *Wallpapers* |
+| ![Workspaces](assets/WorkspacesPopup.png) | ![Special Workspaces](assets/SpecialWorkspaces.png) | ![Settings 2](assets/Settings2.png) |
+| *Workspaces* | *Special WS* | *Settings Alt* |
+
 ## Stack
 
 - **Hyprland** (0.55+, native Lua config)
