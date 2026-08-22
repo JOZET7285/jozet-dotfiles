@@ -9,6 +9,13 @@ import "../../Components"
 RowLayout { 
     anchors.fill: parent
 
+    Connections {
+        target: appLauncher
+        function onOpened() {
+            searchAppField.forceActiveFocus()
+        }
+    }
+
     Text {
         id: searchIcon
         Layout.leftMargin: 10

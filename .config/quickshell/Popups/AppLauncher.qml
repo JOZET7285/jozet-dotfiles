@@ -38,13 +38,6 @@ BasePrincipalPopup{
             anchors.leftMargin: 5
             clip: true
 
-            Connections {
-                target: appLauncher
-                function onOpened() {
-                    searchWrapper.searchAppField.forceActiveFocus()
-                }
-            }
-
             RowLayout {
                 id: header
                 anchors.left: parent.left
