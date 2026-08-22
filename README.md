@@ -11,7 +11,7 @@ My Hyprland setup: a custom panel/status bar built with **Quickshell**, backed b
 | ![Lock Screen](assets/LockScreen.png) | ![Media Popup](assets/MediaPopup.png) | ![Settings](assets/Settings.png) |
 | *Lock Screen* | *Media* | *Settings* |
 | ![Temp Monitor](assets/TempMonitor.png) | ![Wallpapers](assets/WallpapersPopup.png) |
-| *Temp Monitor* | *Today* | *Wallpapers* |
+| *Temp Monitor* | *Wallpapers* |
 | ![Workspaces](assets/WorkspacesPopup.png) | ![Special Workspaces](assets/SpecialWorkspaces.png) | ![Settings 2](assets/Settings2.png) |
 | *Workspaces* | *Special WS* | *Settings Alt* |
 
