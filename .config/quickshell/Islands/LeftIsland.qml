@@ -7,7 +7,6 @@ import "../Components"
 import "../Popups"
 import "../Modules/Panel"
 import "../Settings"
-import QtQuick.Shapes
 import Jozet.System 1.0
 
 Rectangle {
@@ -46,45 +45,6 @@ Rectangle {
     border.width: 2
     clip: true
     property alias appLauncherOpen: appLauncher.open
-
-    InverseCornerRadius {
-        anchors {
-            top: parent.top
-            left: parent.right
-            leftMargin: -2
-        }
-        customWidth: 35
-        customHeight: 27 * scaleFactor
-        xi: 0
-        yi: 0
-        x1: 35
-        y1: 0
-        x2: 0
-        y2: 27 * scaleFactor
-        transformOrigin: Item.TopLeft
-        scale: !floatingMode && roundedCorners ? 1 : 0
-        visible: scale > 0.3 && !floatingMode 
-        Behavior on scale { NumberAnimation { duration: 400 } }
-    }
-    InverseCornerRadius {
-        anchors {
-            top: parent.bottom
-            left: parent.left
-            topMargin: -2
-        }
-        customWidth: 30
-        customHeight: 30
-        xi: 0
-        yi: 0
-        x1: 30
-        y1: 0
-        x2: 0
-        y2: 30
-        transformOrigin: Item.TopLeft
-        scale: !floatingMode && roundedCorners ? 1 : 0
-        visible: scale > 0.3 && !floatingMode 
-        Behavior on scale { NumberAnimation { duration: 400 } }
-    }
     
     Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
     Behavior on height { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
