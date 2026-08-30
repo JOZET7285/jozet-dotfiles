@@ -54,9 +54,11 @@ void HyprlandWriter::applyEnvVars()
         if (!APP_ENV_MAP.contains(it.key()))
             continue;
 
+        QVariantMap entry = it.value().toMap();
+        QString execValue = entry.value("exec").toString().trimmed();
+
         QString envName = APP_ENV_MAP.value(it.key());
-        QString value = it.value().toString().trimmed();
-        applyEnvVar(envName, value);
+        applyEnvVar(envName, execValue);
     }
 }
 
@@ -162,7 +164,9 @@ void HyprlandWriter::applySetting(const QString &key, const QVariant &value) {
     if (key.startsWith("system.apps.")) {
         QString appKey = key.section('.', 2);
         if (APP_ENV_MAP.contains(appKey)) {
-            applyEnvVar(APP_ENV_MAP.value(appKey), value.toString().trimmed());
+            QVariantMap entry = value.toMap();
+            QString execValue = entry.value("exec").toString().trimmed();
+            applyEnvVar(APP_ENV_MAP.value(appKey), execValue);
         }
     }
 
@@ -264,8 +268,13 @@ void HyprlandWriter::writeLuaDataFile() {
         out << "    cursor_speed = " << speed << ",\n";
         out << "    apps = {\n";
         for (auto it = APP_ENV_MAP.constBegin(); it != APP_ENV_MAP.constEnd(); ++it) {
-            QString val = apps.value(it.key()).toString();
-            out << "        " << it.key() << " = \"" << escapeLua(val) << "\",\n";
+            QVariantMap entry = apps.value(it.key()).toMap();
+            QString execVal = entry.value("exec").toString();
+            QString wmClassVal = entry.value("wm_class").toString();
+            out << "        " << it.key() << " = {\n";
+            out << "            exec = \"" << escapeLua(execVal) << "\",\n";
+            out << "            wm_class = \"" << escapeLua(wmClassVal) << "\",\n";
+            out << "        },\n";
         }
         out << "    },\n";
         out << "}\n";

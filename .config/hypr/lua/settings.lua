@@ -13,6 +13,33 @@ if s.cursor_theme ~= nil and s.cursor_theme ~= "" then
   hl.env("HYPRCURSOR_THEME", s.cursor_theme)
 end
 
+hl.curve("bouncy_spring", {
+    type = "spring",
+    mass = 0.7,
+    stiffness = 110,
+    dampening = 14,
+})
+
+hl.curve("bezier_curve", {
+    type = "bezier",
+    points = { { 0.18, 0.95 }, { 0.22, 1.05 } } 
+})
+
+hl.animation({
+    leaf = "global",
+    enabled = true,
+    speed = 6,
+    spring = "bouncy_spring"
+})
+
+hl.animation({
+    leaf = "workspaces",
+    enabled = true,
+    speed = 4,
+    bezier = "bezier_curve",
+    style = "slide"
+})
+
 hl.config({
   input = {
     kb_layout = s.kb_layout,
@@ -33,17 +60,10 @@ hl.config({
   decoration = {
     rounding = s.border_radius,
     blur = {
-      enabled = true,
-      size = 9,
-      passes = 3,
-      new_optimizations = true,
-      xray = true,
-    },
-    blur = {
       special = true,
       enabled = true,
-      size = 7,
-      passes = 2,
+      size = 6,
+      passes = 3,
       new_optimizations = true,
       xray = true,
     },

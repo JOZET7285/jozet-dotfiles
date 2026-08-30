@@ -2,6 +2,7 @@
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QJSValue>
 #include <QDir>
 #include <QStandardPaths>
 #include <QDebug>
@@ -206,12 +207,20 @@ bool SettingsReader::setKey(QVariantMap &map, const QString &key, const QVariant
 }
 
 void SettingsReader::set(const QString &key, const QVariant &value) {
-    if (setKey(m_settings, key, value)) {
+    QVariant normalized = value;
+    
+    if (normalized.canConvert<QJSValue>()) {
+        normalized = normalized.value<QJSValue>().toVariant();
+    }
+    
+    if (setKey(m_settings, key, normalized)) {
         m_settings = QVariantMap(m_settings);
         save();
         emit settingsChanged();
-        emit settingChanged(key, value);
+        emit settingChanged(key, normalized);
     }
+
+        qDebug() << "setSetting key:" << key << "normalized type:" << normalized.typeName() << "value:" << normalized;
 }
 
 void SettingsReader::reset() {

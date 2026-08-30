@@ -35,6 +35,23 @@ hl.window_rule({
 
 hl.window_rule({
     name = "browser_transparence",
-    match = { class = "(?i)^" .. s.apps.browser .. "$" },
+    match = { class = "(?i)^" .. s.apps.browser.wm_class .. "$" },
     opacity = "0.9 0.85"
 })
+
+-- ───────── File Manager ─────────
+
+hl.window_rule({
+    name = "file_manager_transparence",
+    match = { class = "(?i)^".. s.apps.file_manager.wm_class .. "$"},
+    opacity = "0.9 0.85"
+})
+
+hl.window_rule({
+    name = "file_manager_rule",
+    match = { class = "(?i)^".. s.apps.file_manager.wm_class .. "$"},
+    float = true,
+    size = {"(monitor_w * 0.75)", "(monitor_h*0.65)"},
+    center = true
+})
+
