@@ -42,7 +42,7 @@ BasePopup {
                         Rectangle {
                             width: parent.width * (SystemManager.cpuUsage / 100)
                             height: parent.height
-                            color: Theme.color_a_text
+                            color: Theme.accent_object
                             radius: 3
                         }
                     }

@@ -156,7 +156,7 @@ BasePopupBottom {
                     width: gridView.cellWidth - 10
                     height: gridView.cellHeight - 10
                     color: Theme.color_2
-                    border.color: isFocused ? Theme.color_a_text : Theme.color_3
+                    border.color: isFocused ? Theme.accent_object : Theme.color_3
                     border.width: isFocused ? 2 : 1
 
                     Behavior on width { NumberAnimation { duration: 250 } }

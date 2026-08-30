@@ -12,12 +12,12 @@ Rectangle {
 
     readonly property bool isUp: connection.status === "up"
 
-    color: isUp ? Theme.color_b : Theme.color_2
+    color: isUp ? Theme.accent_object : Theme.color_2
     radius: connection.type === "ethernet" ? 30 : 50
     
     border {
         width: 3
-        color: isUp ? Theme.color_b_solid : Theme.color_3
+        color: isUp ? Theme.accent_object : Theme.color_3
     }
 
     Behavior on color { ColorAnimation { duration: 300; easing.type: Easing.InOutQuad } }

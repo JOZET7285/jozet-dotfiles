@@ -1,6 +1,6 @@
 {
   "accent": "{{colors.primary.default.hex}}",
-  "color_b": "{{colors.tertiary.default.hex}}",
-  "color_g": "{{colors.secondary.default.hex}}",
+  "accent2": "{{colors.tertiary.default.hex}}",
+  "accent3": "{{colors.secondary.default.hex}}",
   "surface": "{{colors.surface.default.hex}}"
 }

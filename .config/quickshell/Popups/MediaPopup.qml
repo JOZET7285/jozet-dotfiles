@@ -103,7 +103,7 @@ Rectangle {
                 Text {
                     Layout.fillWidth: true
                     text: SystemManager.mediaTitle
-                    color: Theme.color_a_text
+                    color: Theme.accent_text
                     font { 
                         bold: true 
                         pixelSize: 12 
@@ -126,7 +126,7 @@ Rectangle {
                 spacing: 6 * scaleFactor
                 Text {
                     text: formatTime(SystemManager.mediaPositionUs)
-                    color: Theme.color_a_text
+                    color: Theme.accent_text
                     font.pixelSize: 10
                     font.family: "monospace"
                 }
@@ -141,13 +141,13 @@ Rectangle {
                             : 0
                         height: parent.height
                         radius: height / 2
-                        color: Theme.color_a_text
+                        color: Theme.accent_object
                         Behavior on width { NumberAnimation { duration: 300 } }
                     }
                 }
                 Text {
                     text: formatTime(SystemManager.mediaLengthUs)
-                    color: Theme.color_a_text
+                    color: Theme.accent_text
                     font.pixelSize: 10
                 }
             }
@@ -166,7 +166,7 @@ Rectangle {
                 }
                 BasePillSimple {
                     icon: SystemManager.mediaPlaying ? "\uf04c" : "\uf04b"
-                    color_text: Theme.color_a_text
+                    color_text: Theme.accent_text
                     onClicked: SystemManager.mediaPlayPause()
                 }
                 BasePillSimple {

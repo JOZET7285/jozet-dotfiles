@@ -159,7 +159,7 @@ BasePopup {
                                         property bool isSelected: workspacesPopup.selectedWindowAddress === windowAddress
 
                                         border.width: isSelected ? 2 : 0
-                                        border.color: isSelected ? Theme.color_a_text : "transparent"
+                                        border.color: isSelected ? Theme.accent_object : "transparent"
                                         
                                         Behavior on border.color { ColorAnimation { duration: 150 } }
                                         Behavior on border.width { NumberAnimation { duration: 150 } }

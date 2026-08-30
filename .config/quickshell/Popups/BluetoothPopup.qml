@@ -87,7 +87,7 @@ BasePrincipalPopup {
                                 width: 10
                                 height: 10
                                 radius: 5
-                                color: Theme.color_a_text
+                                color: Theme.accent_object
                             }
 
                             Column {

@@ -48,12 +48,12 @@ Component {
                     id: modeRow
                     anchors { top: parent.top; left: parent.left; right: parent.right }
                     anchors.margins: 10; spacing: 10
-                    Text { text: "Theme:"; font.pixelSize: 12; color: Theme.text_color }
+                    Text { text: "Theme:"; font.pixelSize: 12; font.bold: true; color: Theme.text_color }
                     Rectangle {
                         Layout.preferredWidth: 28; Layout.preferredHeight: 28; radius: 14
                         color: maDarkTheme.containsMouse ? Theme.dark_2_solid : Theme.dark_1_solid
                         Behavior on color { ColorAnimation { duration: 250 }}
-                        border { color: SystemManager.riceSettings.theme.mode === "dark" ? Theme.color_b_accent : Theme.color_3; width: 2 }
+                        border { color: SystemManager.riceSettings.theme.mode === "dark" ? Theme.color_a_text : Theme.color_3; width: 2 }
                         MouseArea {
                             id: maDarkTheme; anchors.fill: parent; hoverEnabled: true
                             onClicked: { 
@@ -66,12 +66,50 @@ Component {
                         Layout.preferredWidth: 28; Layout.preferredHeight: 28; radius: 14
                         color: maLightTheme.containsMouse ? Theme.light_2_solid : Theme.light_1_solid
                         Behavior on color { ColorAnimation { duration: 250 }}
-                        border { color: SystemManager.riceSettings.theme.mode === "light" ? Theme.color_b_accent : Theme.color_3; width: 2 }
+                        border { color: SystemManager.riceSettings.theme.mode === "light" ? Theme.color_a_text : Theme.color_3; width: 2 }
                         MouseArea {
                             id: maLightTheme; anchors.fill: parent; hoverEnabled: true
                             onClicked: { 
                                 SystemManager.setSetting("theme.mode", "light"); 
                                 control.regenerateMatugen("light");
+                            }
+                        }
+                    }
+                    RowLayout {
+                        spacing: 8
+                        Item { Layout.fillWidth: true }
+                        Text {
+                            text: "Use Matugen:"
+                            font.pixelSize: 12
+                            font.bold: true
+                            color: Theme.color_a_text
+                        }
+                        Rectangle {
+                            Layout.preferredWidth: 40; Layout.preferredHeight: 22; radius: 11
+                            color: Theme.color_1
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    var value = false
+                                    try { value = SystemManager.riceSettings.theme.bg_use_matugen === true } catch(e) {}
+                                    SystemManager.setSetting("theme.bg_use_matugen", !value)
+                                }
+                            }
+                            Rectangle {
+                                id: bgMatugenIndicator
+                                width: 18; height: 18; radius: 9
+                                color: {
+                                    try { return SystemManager.riceSettings.theme.bg_use_matugen ? Theme.color_a_text : Theme.color_3 }
+                                    catch(e) { return Theme.color_3 }
+                                }
+                                x: {
+                                    try { return SystemManager.riceSettings.theme.bg_use_matugen ? 20 : 2 }
+                                    catch(e) { return 2 }
+                                }
+                                anchors.verticalCenter: parent.verticalCenter
+                                Behavior on x { NumberAnimation { duration: 150 } }
+                                Behavior on color { ColorAnimation { duration: 150 } }
                             }
                         }
                     }
@@ -97,7 +135,7 @@ Component {
                         right: parent.right 
                     }
                     anchors.margins: 10; spacing: 8
-                    Text { text: "Accent:"; font.pixelSize: 12; color: Theme.text_color }
+                    Text { text: "Accent:"; font.pixelSize: 12; font.bold: true; color: Theme.text_color }
                     Repeater {
                         model: [
                             { key: "b", color: Theme.color_b_solid },
@@ -107,7 +145,9 @@ Component {
                             { key: "o", color: Theme.color_o_solid },
                             { key: "r", color: Theme.color_r_solid },
                             { key: "bw", color: Theme.text_color },
-                            { key: "m", color: Theme.color_matugen},
+                            { key: "m", color: Theme.color_matugen },
+                            { key: "m2", color: Theme.color_matugen_accent2 },
+                            { key: "m3", color: Theme.color_matugen_accent3 },
                         ]
                         Rectangle {
                             Layout.preferredWidth: 24; Layout.preferredHeight: 24; radius: 12

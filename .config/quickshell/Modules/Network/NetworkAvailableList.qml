@@ -43,7 +43,7 @@ Rectangle {
                 color: Theme.color_2
                 border {
                         width: 1
-                        color: modelData.connected ? Theme.color_a_text : Theme.color_2
+                        color: modelData.connected ? Theme.accent_object : Theme.color_2
                     }
                 radius: 4
                 
@@ -56,7 +56,7 @@ Rectangle {
                     anchors.topMargin: 10 
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: modelData.ssid + " - " + modelData.signal + "%"
-                    color: modelData.saved ? Theme.color_a_text : Theme.text_color
+                    color: modelData.saved ? Theme.accent_text : Theme.text_color
                     font.bold: true
                     font.pixelSize: 13
                 }

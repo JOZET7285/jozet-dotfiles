@@ -56,7 +56,7 @@ ColumnLayout {
                     if (index === 2) return "IP Address: " + networkDetails.connection.address;
                     return "";
                 }
-                color: Theme.color_a_text
+                color: Theme.accent_text
                 font.pixelSize: 13 * scaleFactor
                 font.bold: true
             }

@@ -67,7 +67,7 @@ BasePopup {
                                 Layout.preferredHeight: 20
                                 Layout.alignment: Qt.AlignHCenter
                                 font.bold: true
-                                color: Theme.color_a_text
+                                color: Theme.accent_text
                                 font.pixelSize: 12
                                 elide: Text.ElideRight
                                 Behavior on color { ColorAnimation { duration: 200; easing.type: Easing.InOutQuad }}
@@ -96,7 +96,7 @@ BasePopup {
                                     topRightRadius: (30 / 200) * model.temperature
 
                                     color: {
-                                        if (model.temperature < 75) return Theme.color_a_text
+                                        if (model.temperature < 75) return Theme.accent_object
                                         if (model.temperature < 85) return Theme.color_o_text
                                         else return Theme.color_r_text
                                     }

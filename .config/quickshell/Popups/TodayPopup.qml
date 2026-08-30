@@ -135,7 +135,7 @@ BasePopup {
                                 Rectangle {
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: 20
-                                    color: model.isToday ? Theme.color_a_text : "transparent"
+                                    color: model.isToday ? Theme.accent_object : "transparent"
                                     radius: 5
                                     Text {
                                         anchors.centerIn: parent

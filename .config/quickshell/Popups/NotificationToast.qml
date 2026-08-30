@@ -161,7 +161,7 @@ Item {
                     width: 3
                     height: 48
                     radius: 2
-                    color: Theme.color_a_text
+                    color: Theme.accent_object
                     z: 2
                 }
             }

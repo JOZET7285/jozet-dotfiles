@@ -203,7 +203,7 @@ BasePopupBottom {
                     text: "Wallpapers"
                     font.pixelSize: 16
                     font.bold: true
-                    color: Theme.color_a_text
+                    color: Theme.accent_text
                 }
 
                 Button {
@@ -221,7 +221,7 @@ BasePopupBottom {
                     }
                     contentItem: Text {
                         text: "wallpapers dir  " + "  \uf07b"
-                        color: Theme.color_a_text
+                        color: Theme.accent_text
                         font.bold: true
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
@@ -259,7 +259,7 @@ BasePopupBottom {
                     height: grid.cellHeight - (isFocused ? 6 : 12)
                     color: "transparent"
                     opacity: isFocused || isActive ? 1.0 : 0.3
-                    border.color: isActive ? Theme.color_a_text : Theme.color_4
+                    border.color: isActive ? Theme.accent_object : Theme.color_4
                     border.width: 2
                     clip: true
 
@@ -315,7 +315,7 @@ BasePopupBottom {
                         Layout.alignment: Qt.AlignHCenter
                         text: "\uf03e"
                         font.pixelSize: 24
-                        color: Theme.color_a_text
+                        color: Theme.accent_text
                     }
 
                     Text {

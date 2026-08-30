@@ -81,14 +81,14 @@ BasePopupBottom {
                         color: Theme.color_3
                         border {
                             width: 1
-                            color: SystemManager.doNotDisturb ? Theme.color_a_text : Theme.color_3
+                            color: SystemManager.doNotDisturb ? Theme.accent_object : Theme.color_3
                         }
                         Behavior on border.color { ColorAnimation { duration: 250 } }
 
                         Text {
                             anchors.centerIn: parent
                             text: SystemManager.doNotDisturb ? "DND On" : "DND Off"
-                            color: SystemManager.doNotDisturb ? Theme.color_a_text : Theme.text_color
+                            color: SystemManager.doNotDisturb ? Theme.accent_text : Theme.text_color
                             font.pixelSize: 11
                             font.bold: true
                             Behavior on color { ColorAnimation { duration: 250 } }

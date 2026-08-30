@@ -59,7 +59,7 @@ BasePopupBottom {
                                 Layout.preferredHeight: 30
                                 color: Theme.color_2
                                 radius: 5
-                                border.color: index === popupRoot.section ? Theme.color_a_text : Theme.color_1
+                                border.color: index === popupRoot.section ? Theme.accent_object : Theme.color_1
 
                                 Behavior on border.color { ColorAnimation { duration: 150 } }
 
@@ -67,7 +67,7 @@ BasePopupBottom {
                                     anchors.centerIn: parent
                                     text: modelData[1] + "  " + modelData[0]
                                     font.bold: true
-                                    color: index === popupRoot.section ? Theme.color_a_text : Theme.text_color
+                                    color: index === popupRoot.section ? Theme.accent_text : Theme.text_color
                                     Behavior on color { ColorAnimation { duration: 150 } }
                                 }
                                 MouseArea {
