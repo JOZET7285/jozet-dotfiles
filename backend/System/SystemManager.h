@@ -434,6 +434,7 @@ private:
     // SETTINGS ---------------------
     void applyActiveProfileBrightness();    
     void persistBrightnessToActiveProfile(int percentage);
+    void applyPowerProfileByCondition();
     NotifyReader m_notifyReader;
     QVariantMap m_latestNotification;
     QVariantList m_notifications;

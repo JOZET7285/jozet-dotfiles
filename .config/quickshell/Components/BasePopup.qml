@@ -94,9 +94,9 @@ Item {
                     color: Theme.color_3_solid
                     width: 1
                 }
-                layer.enabled: true
+                layer.enabled: basePopupRoot.shadows
                 layer.effect: MultiEffect {
-                    shadowEnabled: basePopupRoot.shadows
+                    shadowEnabled: true
                     shadowBlur: 0.7
                     shadowColor: Theme.dark_1
                     shadowVerticalOffset: 7
@@ -120,7 +120,6 @@ Item {
                     to: 0
                     spring: 3.5
                     damping: 0.3
-                    duration: 350
                 }
                 onStopped: { basePopupRoot.animating = false; }
             }

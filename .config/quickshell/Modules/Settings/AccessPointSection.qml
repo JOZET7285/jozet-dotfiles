@@ -187,11 +187,11 @@ Component {
                                 var current = SystemManager.getSetting("connections.network.access_point.enabled") === true
                                 SystemManager.setSetting("connections.network.access_point.enabled", !current)
                                 if(current) {
-                                    startAP();
+                                    stopAP();
                                     enabledApIndicator.color = Theme.color_2
                                     enabledApIndicator.x = 2
                                 } else {
-                                    stopAP();
+                                    startAP();
                                     enabledApIndicator.color = Theme.color_a_text
                                     enabledApIndicator.x = 20
                                 }

@@ -177,17 +177,29 @@ build_backend() {
 
 fix_import_path() {
     local target="$HOME/.config/hypr/lua/inicializar.lua"
-    local build_path="$REPO_DIR/backend/build"
+    local expected_repo="$HOME/jozet-dotfiles"
 
     [[ -f "$target" ]] || { warn "$target not found, skipping path fix..."; return; }
 
-    if grep -q "QML2_IMPORT_PATH=$build_path" "$target"; then
+    if [[ "$REPO_DIR" == "$expected_repo" ]]; then
+        ok "Repo is at the conventional path ($expected_repo); inicializar.lua needs no changes."
+        return
+    fi
+
+    local build_path="$REPO_DIR/backend/build"
+
+    if grep -q "QML2_IMPORT_PATH=${build_path} quickshell" "$target"; then
         ok "The initializer already points to the correct directory."
         return
     fi
 
-    info "Adjusting QML2_IMPORT_PATH in inicializar.lua..."
-    sed -i -E "s#QML2_IMPORT_PATH=[^ ]+#QML2_IMPORT_PATH=${build_path}#" "$target"
+    info "Non-standard repo location detected ($REPO_DIR)."
+    info "Adjusting QML2_IMPORT_PATH in inicializar.lua to match..."
+
+    sed -i -E "s#QML2_IMPORT_PATH=[^\"]+/backend/build#QML2_IMPORT_PATH=${build_path}#" "$target"
+
+    warn "inicializar.lua was modified because your repo isn't at $expected_repo."
+    warn "This will show as a local diff; consider moving the repo to the conventional path instead."
     ok "QML2_IMPORT_PATH -> $build_path"
 }
 

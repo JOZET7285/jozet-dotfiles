@@ -39,6 +39,14 @@ hl.config({
       new_optimizations = true,
       xray = true,
     },
+    blur = {
+      special = true,
+      enabled = true,
+      size = 7,
+      passes = 2,
+      new_optimizations = true,
+      xray = true,
+    },
   },
 
   gestures = {
@@ -47,3 +55,4 @@ hl.config({
         workspace_swipe_invert = false,
     },
 })
+

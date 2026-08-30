@@ -19,22 +19,22 @@ hl.layer_rule({
 
 hl.window_rule({
     name = "spotify_transparence",
-    match = { class = "^spotify$" },
+    match = { class = "(?i)^spotify$" },
     opacity = "0.85 0.80"
 })
 
 hl.window_rule({
     name = "spotify_rule",
-    match = { class = "^spotify$" },
+    match = { class = "(?i)^spotify$" },
     float = true,
     size = {"(monitor_w*0.75)", "(monitor_h*0.65)"},
     center = true
 })
 
--- ───────── Floorp ─────────
+-- ───────── Browser ─────────
 
 hl.window_rule({
-    name = "floorp_transparence",
-    match = { class = "^floorp$" },
+    name = "browser_transparence",
+    match = { class = "(?i)^" .. s.apps.browser .. "$" },
     opacity = "0.9 0.85"
 })

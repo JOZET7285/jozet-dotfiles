@@ -17,6 +17,13 @@ RowLayout {
     property var batteryInfo: SystemManager.batteryInfo
     property int capacity: batteryInfo.percentage
     property string status: batteryInfo.status
+    property bool customMode: SystemManager.getSetting("energy.power_profiles.custom") === true
+    Connections {
+        target: SystemManager
+        function onRiceSettingsChanged() {
+            energyModule.customMode = SystemManager.getSetting("energy.power_profiles.custom") === true
+        }
+    }
 
     visible: status !== "No battery"
 
@@ -161,9 +168,9 @@ RowLayout {
                     }
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: "click to change"
+                        text: energyModule.customMode ? "manual / %1".arg("\uf013") : "click to change"
                         font.pixelSize: 10 
-                        color: changePowerProfileMa.containsMouse ? Theme.text_color : Theme.text_color_secondary
+                        color: energyModule.customMode ? Theme.color_y_text : (changePowerProfileMa.containsMouse ? Theme.text_color : Theme.text_color_secondary)
                         Behavior on color { ColorAnimation { duration: 150 } }
                     }
                 }
@@ -173,13 +180,11 @@ RowLayout {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
-                        if(SystemManager.powerProfile === "performance") {
-                            SystemManager.setPowerProfile("balanced");
-                        } else if (SystemManager.powerProfile === "balanced") {
-                            SystemManager.setPowerProfile("power-saver");
-                        } else {
-                            SystemManager.setPowerProfile("performance");
-                        }
+                        var current = SystemManager.getSetting("energy.active_profile") || "balanced"
+                        var next = current === "perform" ? "balanced"
+                                 : current === "balanced" ? "saver"
+                                 : "perform"
+                        SystemManager.setSetting("energy.active_profile", next)
                     }
                 }
             }

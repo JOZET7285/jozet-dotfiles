@@ -3,8 +3,16 @@
 #include "Readers/MatugenReader.h"
 #include <QDebug>
 #include <QProcess>
+#include <QDir>
+#include <QFile>
+#include <QTextStream>
 
 namespace jozet {
+
+static QString escapeLua(const QString &s) {
+    QString out = s;
+    return out.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n");
+}
 
 static const QHash<QString, QString> SETTING_MAP = {
     {"theme.hyprland.gaps_in", "general:gaps_in"},
@@ -15,17 +23,49 @@ static const QHash<QString, QString> SETTING_MAP = {
     {"theme.cursor.speed", "input:sensitivity"},
 };
 
+static const QHash<QString, QString> APP_ENV_MAP = {
+    {"browser",       "BROWSER"},
+    {"file_manager",  "FILEMANAGER"},
+    {"music_player",  "MUSICPLAYER"},
+    {"terminal",      "TERMINAL"},
+    {"editor",        "EDITOR"},
+    {"video_player",  "VIDEOPLAYER"},
+};
+
+void HyprlandWriter::applyEnvVar(const QString &envName, const QString &value)
+{
+    if (envName.isEmpty() || value.isEmpty())
+        return;
+
+    qputenv(envName.toUtf8().constData(), value.toUtf8());
+
+    QProcess proc;
+    proc.start("systemctl", {"--user", "set-environment",
+                              QString("%1=%2").arg(envName, value)});
+    proc.waitForFinished(3000);
+}
+
+void HyprlandWriter::applyEnvVars()
+{
+    auto s = m_reader->settings();
+    auto apps = s.value("system").toMap().value("apps").toMap();
+
+    for (auto it = apps.constBegin(); it != apps.constEnd(); ++it) {
+        if (!APP_ENV_MAP.contains(it.key()))
+            continue;
+
+        QString envName = APP_ENV_MAP.value(it.key());
+        QString value = it.value().toString().trimmed();
+        applyEnvVar(envName, value);
+    }
+}
+
 HyprlandWriter::HyprlandWriter(SettingsReader *reader, MatugenReader *matugen, QObject *parent)
     : QObject(parent), m_reader(reader), m_matugen(matugen) {
     applyAll();
     connect(m_reader, &SettingsReader::settingChanged, this, [this](const QString &key, const QVariant &value) {
         applySetting(key, value);
     });
-}
-
-static QString escapeLua(const QString &s) {
-    QString out = s;
-    return out.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n");
 }
 
 void HyprlandWriter::applyAll() {
@@ -54,6 +94,7 @@ void HyprlandWriter::applyAll() {
 
     applyCursorTheme();
     applyBorderColors();
+    applyEnvVars();
     writeLuaDataFile();
     restartHypridle();
 }
@@ -117,6 +158,14 @@ void HyprlandWriter::applySetting(const QString &key, const QVariant &value) {
     if (key == "theme.cursor.theme" || key == "theme.cursor.size") {
         applyCursorTheme();
     }
+
+    if (key.startsWith("system.apps.")) {
+        QString appKey = key.section('.', 2);
+        if (APP_ENV_MAP.contains(appKey)) {
+            applyEnvVar(APP_ENV_MAP.value(appKey), value.toString().trimmed());
+        }
+    }
+
     if (SETTING_MAP.contains(key)) {
         QString kw = SETTING_MAP[key];
         QStringList parts = kw.split(':');
@@ -183,6 +232,7 @@ void HyprlandWriter::writeLuaDataFile() {
     auto hyprland = theme.value("hyprland").toMap();
     auto cursor = theme.value("cursor").toMap();
     auto system = s.value("system").toMap();
+    auto apps = system.value("apps").toMap();
 
     double speed = cursor.value("speed", 1.0).toDouble();
     if (speed <= 0.0)
@@ -212,6 +262,12 @@ void HyprlandWriter::writeLuaDataFile() {
         out << "    cursor_theme = \"" << cursor.value("theme", "").toString() << "\",\n";
         out << "    cursor_size = " << cursor.value("size", 24).toInt() << ",\n";
         out << "    cursor_speed = " << speed << ",\n";
+        out << "    apps = {\n";
+        for (auto it = APP_ENV_MAP.constBegin(); it != APP_ENV_MAP.constEnd(); ++it) {
+            QString val = apps.value(it.key()).toString();
+            out << "        " << it.key() << " = \"" << escapeLua(val) << "\",\n";
+        }
+        out << "    },\n";
         out << "}\n";
         file.close();
     }

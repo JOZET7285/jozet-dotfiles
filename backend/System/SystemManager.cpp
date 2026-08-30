@@ -63,6 +63,11 @@ SystemManager::SystemManager(QObject *parent) : QObject(parent)
         emit riceSettingsChanged();
         applyActiveProfileBrightness();
     });
+
+    connect(&m_settingsReader, &SettingsReader::settingChanged, this, [this](const QString &key, const QVariant &) {
+        if (key.startsWith("energy.power_profiles."))
+            applyPowerProfileByCondition();
+    });
     
     connect(&m_hardwareReader, &HardwareReader::systemInfoChanged, this, [this]() {
         emit systemInfoChanged();
@@ -151,6 +156,7 @@ SystemManager::SystemManager(QObject *parent) : QObject(parent)
         refreshTodayData();
         refreshWorkspaces();
         refreshCursors();
+        applyPowerProfileByCondition();
     });
 }
 
@@ -517,6 +523,7 @@ void SystemManager::setBrightness(int percentage)
 void SystemManager::setBrightnessPersist(int percentage)
 {
     setBrightness(percentage);
+    m_settingsReader.set("energy.power_profiles.custom", true);
     persistBrightnessToActiveProfile(percentage);
 }
 
@@ -561,6 +568,52 @@ void SystemManager::updatePowerProfile()
         m_powerProfile = current;
         emit powerProfileChanged();
     }
+}
+
+void SystemManager::applyPowerProfileByCondition()
+{
+    if (m_settingsReader.get("energy.power_profiles.custom").toBool())
+        return;
+
+    const bool configured =
+        m_settingsReader.get("energy.power_profiles.charging").isValid() ||
+        m_settingsReader.get("energy.power_profiles.discharging").isValid() ||
+        m_settingsReader.get("energy.power_profiles.low").isValid();
+    if (!configured)
+        return;
+
+    const QVariantMap battery = m_energyReader.batteryInfo();
+    const QString status = battery.value("status").toString();
+    const int percentage = battery.value("percentage").toInt();
+
+    QString stored;
+    if (status != "Discharging") {
+        stored = m_settingsReader.get("energy.power_profiles.charging").toString();
+    } else if (percentage < 20) {
+        stored = m_settingsReader.get("energy.power_profiles.low").toString();
+    } else {
+        stored = m_settingsReader.get("energy.power_profiles.discharging").toString();
+    }
+
+    if (stored.isEmpty())
+        return;
+
+    QString systemProfile;
+    if (stored == "saver") systemProfile = "power-saver";
+    else if (stored == "perform") systemProfile = "performance";
+    else if (stored == "balanced") systemProfile = "balanced";
+    else return;
+
+    const QString currentJson =
+        m_settingsReader.get("energy.active_profile").toString();
+
+    if (currentJson == stored && m_powerProfile == systemProfile)
+        return;
+
+    if (currentJson != stored)
+        m_settingsReader.set("energy.active_profile", stored);
+    else
+        setPowerProfile(systemProfile);
 }
 
 void SystemManager::suspend()
@@ -701,6 +754,10 @@ QVariant SystemManager::getSetting(const QString &key) const {
 }
 
 void SystemManager::setSetting(const QString &key, const QVariant &value) {
+    if (key.startsWith("energy.profiles.") ||
+        key == "energy.active_profile") {
+        m_settingsReader.set("energy.power_profiles.custom", true);
+    }
     m_settingsReader.set(key, value);
 }
 
@@ -945,6 +1002,7 @@ void SystemManager::update() {
         updatePowerProfile();
         
         m_energyReader.updateBatteryStatus();
+        applyPowerProfileByCondition();
 
         m_networkReader.updateNetworkStatus([this]() {
             emit networkChanged();

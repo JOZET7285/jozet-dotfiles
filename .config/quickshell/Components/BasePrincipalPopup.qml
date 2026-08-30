@@ -82,9 +82,8 @@ Item {
                     target: container 
                     property: "y"
                     to: 0
-                    duration: 350
                     spring: 2.5
-                    damping: 0.27
+                    damping: 0.25
                 }
                 onStopped: { baseRoot.animating = false; baseRoot.opened() }
             }

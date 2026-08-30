@@ -33,7 +33,8 @@ BasePopup {
             sections: [
                 { name: "Info", icon: "\uf129" },
                 { name: "Energy", icon: "\uf0e7" },
-                { name: "Audio", icon: "\uf028" }
+                { name: "Audio", icon: "\uf028" },
+                { name: "Default Apps", icon: "\uf1b3"}
             ]
         },
         {
@@ -79,7 +80,7 @@ BasePopup {
             implicitHeight: 460
 
             property var sectionComponents: ({
-                0: [infoSection, energySection, audioSection],
+                0: [infoSection, energySection, audioSection, defaultAppsSection],
                 1: [networkSection, accessPointSection, bluetoothSection],
                 2: [usbSection],
                 3: [lockSection, notifySection, monitorsSection],
@@ -122,6 +123,7 @@ BasePopup {
             InfoSection { id: infoSection }
             EnergySection { id: energySection }
             AudioSection { id: audioSection }
+            DefaultAppsSection { id: defaultAppsSection }
 
             NetworkSection { id: networkSection }
             AccessPointSection { id: accessPointSection }
@@ -133,7 +135,7 @@ BasePopup {
             LockScreenSection { id: lockSection }
             NotificationSection { id: notifySection }
 
-            GeneralThemeSection { id: generalThemeSection; }
+            GeneralThemeSection { id: generalThemeSection }
 
             Component {
                 id: hyprlandSection

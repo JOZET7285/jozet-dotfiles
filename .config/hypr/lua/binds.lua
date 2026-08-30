@@ -1,14 +1,17 @@
+package.path = package.path .. ";" .. os.getenv("HOME") .. "/.local/share/jzt/datos.lua"
+local s = require("datos")
+
 -- KEYBINDIGS --
 mainMod = "SUPER" 
 
 -- Lanzadores y sistema
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("sh -c 'monitor=$(hyprctl activeworkspace -j | jq -r .monitor); qs ipc call bluetoothPopup-$monitor toggle'"))
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("sh -c 'monitor=$(hyprctl activeworkspace -j | jq -r .monitor); qs ipc call appLauncherPopup-$monitor toggle'"))
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("nautilus"))
-hl.bind(mainMod .. " + F", hl.dsp.exec_cmd("floorp"))
+hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(s.apps.file_manager))
+hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(s.apps.browser))
 hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("sh -c 'monitor=$(hyprctl activeworkspace -j | jq -r .monitor); qs ipc call settings-$monitor toggle'"))
-hl.bind(mainMod .. " + K", hl.dsp.exec_cmd("kitty"))
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("hyprctl dispatch exit")) 
+hl.bind(mainMod .. " + K", hl.dsp.exec_cmd(s.apps.terminal))
+hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(s.apps.music_player)) 
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("sh -c 'monitor=$(hyprctl activeworkspace -j | jq -r .monitor); qs ipc call networkPopup-$monitor toggle'"))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("sh -c 'monitor=$(hyprctl activeworkspace -j | jq -r .monitor); qs ipc call todayPopup-$monitor toggle'"))
 hl.bind(mainMod .. " + TAB", hl.dsp.exec_cmd("sh -c 'monitor=$(hyprctl activeworkspace -j | jq -r .monitor); qs ipc call workspacePopup-$monitor toggle'"))

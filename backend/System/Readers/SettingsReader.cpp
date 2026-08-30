@@ -57,6 +57,9 @@ static const QVariantMap DEFAULTS = {
     }},
     {"energy", QVariantMap{
         {"active_profile", "balanced"},
+        {"power_profiles", QVariantMap{
+            {"custom", false}
+        }},
         {"profiles", QVariantMap{
             {"saver", QVariantMap{
                 {"brightness", 60},

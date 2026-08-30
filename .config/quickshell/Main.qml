@@ -241,7 +241,13 @@ PanelWindow {
                 }
                 return 5 * scaleFactor
             } 
-            Behavior on y { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+            Behavior on y { 
+                SpringAnimation {
+                    spring: 3.0
+                    damping: 0.2      
+                    duration: 250
+                } 
+            }
             layer.enabled: true
             layer.effect: MultiEffect {
                 shadowEnabled: shadows
@@ -259,7 +265,13 @@ PanelWindow {
                 }
                 return 5 * scaleFactor
             } 
-            Behavior on y { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+            Behavior on y { 
+                SpringAnimation {
+                    spring: 3.0
+                    damping: 0.2      
+                    duration: 250
+                } 
+            }
             layer.enabled: true
             layer.effect: MultiEffect {
                 shadowEnabled: shadows
