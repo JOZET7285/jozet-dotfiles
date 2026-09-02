@@ -30,6 +30,8 @@ static const QHash<QString, QString> APP_ENV_MAP = {
     {"terminal",      "TERMINAL"},
     {"editor",        "EDITOR"},
     {"video_player",  "VIDEOPLAYER"},
+    {"document_viewer", "DOCUMENTVIEWER"},
+    {"image_viewer",  "IMAGEVIEWER"},
 };
 
 void HyprlandWriter::applyEnvVar(const QString &envName, const QString &value)

@@ -68,6 +68,25 @@ Component {
                     }
                 },
                 {
+                    key: "system.apps.document_viewer",
+                    label: "Documents",
+                    match: function(app) {
+                        return app.categories
+                            && app.categories.includes("Viewer")
+                            && !app.categories.includes("Graphics")
+                            && !app.categories.includes("AudioVideo")
+                            && !app.categories.includes("Video")
+                    }
+                },
+                {
+                    key: "system.apps.image_viewer",
+                    label: "Images",
+                    match: function(app) {
+                        return app.categories
+                            && app.categories.includes("Graphics")
+                    }
+                },
+                {
                     key: "system.apps.terminal",
                     label: "Terminal",
                     match: function(app) {
