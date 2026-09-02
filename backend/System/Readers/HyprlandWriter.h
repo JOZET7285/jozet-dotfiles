@@ -24,6 +24,7 @@ public slots:
 private:
     void applyEnvVars();
     void applyEnvVar(const QString &envName, const QString &value);
+    void applyMimeDefaults(const QString &appKey, const QString &exec);
     QString accentColor() const;
     QString toHyprColor(const QString &hex, const QString &alpha = "ff") const;
     void applyCursorTheme();

@@ -5,7 +5,10 @@
 #include <QProcess>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
+#include <QStandardPaths>
 #include <QTextStream>
+#include <QStringList>
 
 namespace jozet {
 
@@ -34,6 +37,18 @@ static const QHash<QString, QString> APP_ENV_MAP = {
     {"image_viewer",  "IMAGEVIEWER"},
 };
 
+static const QHash<QString, QStringList> MIME_APP_MAP = {
+    {"image_viewer", {
+        "image/png", "image/jpeg", "image/gif", "image/webp",
+        "image/bmp", "image/tiff", "image/avif", "image/svg+xml",
+        "image/x-pcx", "image/x-tga", "image/x-ico"
+    }},
+    {"document_viewer", {
+        "application/pdf", "application/x-pdf", "application/epub+zip",
+        "application/postscript", "image/vnd.djvu"
+    }},
+};
+
 void HyprlandWriter::applyEnvVar(const QString &envName, const QString &value)
 {
     if (envName.isEmpty() || value.isEmpty())
@@ -46,6 +61,69 @@ void HyprlandWriter::applyEnvVar(const QString &envName, const QString &value)
                               QString("%1=%2").arg(envName, value)});
     proc.waitForFinished(3000);
 }
+
+// Verdadero: compara el primer token (binario) de ambos Exec.
+static QString execBinary(const QString &exec) {
+    QString c = exec.simplified();
+    int sp = c.indexOf(' ');
+    QString bin = (sp > 0) ? c.left(sp) : c;
+    bin = QFileInfo(bin).fileName().toLower();
+    return bin;
+}
+
+// Busca el .desktop que tenga el mismo binario (primer token del Exec) que el exec elegido.
+static QString findDesktopForExec(const QString &exec) {
+    const QString target = execBinary(exec);
+    if (target.isEmpty())
+        return "";
+
+    const QStringList dirs = QStandardPaths::standardLocations(QStandardPaths::ApplicationsLocation);
+    for (const QString &dir : dirs) {
+        QDir d(dir);
+        const QFileInfoList files = d.entryInfoList({"*.desktop"}, QDir::Files);
+        for (const QFileInfo &fi : files) {
+            QFile f(fi.absoluteFilePath());
+            if (!f.open(QIODevice::ReadOnly | QIODevice::Text))
+                continue;
+            QTextStream in(&f);
+            QString line;
+            while (in.readLineInto(&line)) {
+                if (line.startsWith("Exec=")) {
+                    QString fileExec = line.mid(5);
+                    if (execBinary(fileExec) == target) {
+                        f.close();
+                        return fi.fileName();
+                    }
+                    break;
+                }
+            }
+            f.close();
+        }
+    }
+    return "";
+}
+
+void HyprlandWriter::applyMimeDefaults(const QString &appKey, const QString &exec) {
+    const QStringList mimes = MIME_APP_MAP.value(appKey);
+    if (mimes.isEmpty())
+        return;
+
+    QString desktopId = findDesktopForExec(exec);
+    if (desktopId.isEmpty())
+        return;
+
+    QStringList args;
+    args << "default";
+    for (const QString &raw : mimes) {
+        QString mime = raw;
+        args << mime;
+    }
+    args << desktopId;
+    QProcess proc;
+    proc.start("xdg-mime", args);
+    proc.waitForFinished(5000);
+}
+
 
 void HyprlandWriter::applyEnvVars()
 {
@@ -79,6 +157,12 @@ void HyprlandWriter::applyAll() {
     auto hyprland = theme.value("hyprland").toMap();
     auto cursor = theme.value("cursor").toMap();
     auto system = s.value("system").toMap();
+    auto apps = system.value("apps").toMap();
+
+    for (auto it = MIME_APP_MAP.constBegin(); it != MIME_APP_MAP.constEnd(); ++it) {
+        QVariantMap entry = apps.value(it.key()).toMap();
+        applyMimeDefaults(it.key(), entry.value("exec").toString());
+    }
 
     double speed = cursor.value("speed", 1.0).toDouble();
     if (speed <= 0.0)
@@ -169,6 +253,10 @@ void HyprlandWriter::applySetting(const QString &key, const QVariant &value) {
             QVariantMap entry = value.toMap();
             QString execValue = entry.value("exec").toString().trimmed();
             applyEnvVar(APP_ENV_MAP.value(appKey), execValue);
+        }
+        if (MIME_APP_MAP.contains(appKey)) {
+            QVariantMap entry = value.toMap();
+            applyMimeDefaults(appKey, entry.value("exec").toString().trimmed());
         }
     }
 
