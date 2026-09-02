@@ -1,5 +1,7 @@
 #pragma once
 #include <QString>
+#include <QStringList>
+#include <QHash>
 #include <QVariantList>
 #include <QVariantMap>
 
@@ -16,6 +18,7 @@ namespace jozet {
 
     private:
         qint64 calculateDirSize(const QString &path);
+        QHash<QString, qint64> runDus(const QStringList &paths);
 
         qint64 m_lastReadSectors = 0;
         qint64 m_lastWriteSectors = 0;

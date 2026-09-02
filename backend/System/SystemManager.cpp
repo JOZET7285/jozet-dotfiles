@@ -999,17 +999,18 @@ void SystemManager::update() {
     updateRam();
 
     if (counter % 2 == 0) {
-        updatePowerProfile();
-        
         m_energyReader.updateBatteryStatus();
         applyPowerProfileByCondition();
+    }
 
+    if (counter % 8 == 0) {
         m_networkReader.updateNetworkStatus([this]() {
             emit networkChanged();
         });
     }
 
-    if (counter % 4 == 0) {
+    if (counter % 20 == 0) {
+        updatePowerProfile();
         refreshDiskStats();
         refreshTodayData();
         refreshTopProcesses();

@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <QProcess>
 #include <QDebug>
+#include <QHash>
 
 namespace jozet {
 
@@ -45,13 +46,24 @@ QVariantList DiskReader::getHomeFoldersUsage() {
     QDir home(QDir::homePath());
     const QFileInfoList dirs = home.entryInfoList(QDir::Dirs | QDir::Hidden | QDir::NoDotAndDotDot);
 
+    QStringList paths;
+    for (const QFileInfo &fi : dirs) {
+        if (fi.fileName().startsWith('.') &&
+            fi.fileName() != ".config" &&
+            fi.fileName() != ".local")
+            continue;
+        paths << fi.absoluteFilePath();
+    }
+
+    QHash<QString, qint64> sizes = runDus(paths);
+
     for (const QFileInfo &fi : dirs) {
         if (fi.fileName().startsWith('.') &&
             fi.fileName() != ".config" &&
             fi.fileName() != ".local")
             continue;
 
-        qint64 bytes = calculateDirSize(fi.absoluteFilePath());
+        qint64 bytes = sizes.value(fi.absoluteFilePath(), 0);
         QVariantMap item;
         item["name"] = fi.fileName();
         item["sizeMb"] = std::round(bytes / (1024.0 * 1024.0) * 10.0) / 10.0;
@@ -63,6 +75,32 @@ QVariantList DiskReader::getHomeFoldersUsage() {
     });
 
     return list;
+}
+
+QHash<QString, qint64> DiskReader::runDus(const QStringList &paths) {
+    QHash<QString, qint64> sizes;
+    if (paths.isEmpty())
+        return sizes;
+
+    QProcess process;
+    process.start("du", QStringList() << "-s" << "--block-size=1M" << paths);
+    process.waitForFinished(5000);
+
+    if (process.exitCode() == 0) {
+        const QList<QByteArray> lines = process.readAllStandardOutput().split('\n');
+        for (const QByteArray &line : lines) {
+            if (line.trimmed().isEmpty()) continue;
+            int tab = line.indexOf('\t');
+            if (tab <= 0) continue;
+
+            const qint64 mb = QByteArray(line.left(tab)).trimmed().toLongLong();
+            const QString path = QString::fromUtf8(line.mid(tab + 1).trimmed());
+            if (!path.isEmpty())
+                sizes.insert(path, mb * 1024LL * 1024LL);
+        }
+    }
+
+    return sizes;
 }
 
 QVariantList DiskReader::getPartitionsStatus() {
@@ -131,11 +169,17 @@ QVariantMap DiskReader::getDiskHealthAndIO() {
 
 QVariantMap DiskReader::getMaintenanceInfo() {
     QVariantMap mainData;
-    QString home = QDir::homePath();
+    const QString home = QDir::homePath();
+    const QString cachePath = home + "/.cache";
+    const QString trashPath = home + "/.local/share/Trash";
 
-    mainData["cacheMb"] = std::round(calculateDirSize(home + "/.cache") / 1048576.0 * 10.0) / 10.0;
-    mainData["trashMb"] = std::round(calculateDirSize(home + "/.local/share/Trash") / 1048576.0 * 10.0) / 10.0;
+    mainData["cacheMb"] = 0.0;
+    mainData["trashMb"] = 0.0;
     mainData["logsMb"] = 0.0;
+
+    const QHash<QString, qint64> sizes = runDus({cachePath, trashPath});
+    mainData["cacheMb"] = std::round(sizes.value(cachePath, 0) / 1048576.0 * 10.0) / 10.0;
+    mainData["trashMb"] = std::round(sizes.value(trashPath, 0) / 1048576.0 * 10.0) / 10.0;
 
     return mainData;
 }
