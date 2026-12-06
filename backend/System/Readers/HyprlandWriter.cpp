@@ -24,6 +24,7 @@ static const QHash<QString, QString> SETTING_MAP = {
     {"theme.hyprland.border_size", "general:border_size"},
     {"system.keyboard_layout", "input:kb_layout"},
     {"theme.cursor.speed", "input:sensitivity"},
+    {"theme.wallpaper_path", "general:wallpaper"}
 };
 
 static const QHash<QString, QString> APP_ENV_MAP = {
@@ -62,7 +63,6 @@ void HyprlandWriter::applyEnvVar(const QString &envName, const QString &value)
     proc.waitForFinished(3000);
 }
 
-// Verdadero: compara el primer token (binario) de ambos Exec.
 static QString execBinary(const QString &exec) {
     QString c = exec.simplified();
     int sp = c.indexOf(' ');
@@ -71,7 +71,6 @@ static QString execBinary(const QString &exec) {
     return bin;
 }
 
-// Busca el .desktop que tenga el mismo binario (primer token del Exec) que el exec elegido.
 static QString findDesktopForExec(const QString &exec) {
     const QString target = execBinary(exec);
     if (target.isEmpty())
@@ -356,6 +355,7 @@ void HyprlandWriter::writeLuaDataFile() {
         out << "    cursor_theme = \"" << cursor.value("theme", "").toString() << "\",\n";
         out << "    cursor_size = " << cursor.value("size", 24).toInt() << ",\n";
         out << "    cursor_speed = " << speed << ",\n";
+        out << "    wallpapers = { \"" << escapeLua(theme.value("wallpaper_path").toString()) << "\" },\n";
         out << "    apps = {\n";
         for (auto it = APP_ENV_MAP.constBegin(); it != APP_ENV_MAP.constEnd(); ++it) {
             QVariantMap entry = apps.value(it.key()).toMap();

@@ -39,6 +39,8 @@ hl.window_rule({
     opacity = "0.9 0.85"
 })
 
+
+
 -- ───────── File Manager ─────────
 
 hl.window_rule({
@@ -55,3 +57,10 @@ hl.window_rule({
     center = true
 })
 
+-- ───────── Firefox ─────────
+
+hl.window_rule({
+    name = "firefox_transparence",
+    match = { class = "(?i)^firefox$" },
+    opacity = "0.9 0.85"
+})

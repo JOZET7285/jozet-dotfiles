@@ -1,6 +1,8 @@
 package.path = package.path .. ";" .. os.getenv("HOME") .. "/.local/share/jzt/config/?.lua"
 local s = require("datos")
 
+wallpapers = s.wallpapers
+
 local speed = s.cursor_speed
 if speed == nil or speed < -1.0 or speed > 1.0 then 
     speed = 0.0 
@@ -75,4 +77,3 @@ hl.config({
         workspace_swipe_invert = false,
     },
 })
-
