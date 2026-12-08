@@ -20,7 +20,7 @@ hl.layer_rule({
 hl.window_rule({
     name = "spotify_transparence",
     match = { class = "(?i)^spotify$" },
-    opacity = "0.85 0.80"
+    opacity = "0.9 0.85"
 })
 
 hl.window_rule({
@@ -36,7 +36,7 @@ hl.window_rule({
 hl.window_rule({
     name = "browser_transparence",
     match = { class = "(?i)^" .. s.apps.browser.wm_class .. "$" },
-    opacity = "0.9 0.85"
+    opacity = "0.95 0.9"
 })
 
 
@@ -46,7 +46,7 @@ hl.window_rule({
 hl.window_rule({
     name = "file_manager_transparence",
     match = { class = "(?i)^".. s.apps.file_manager.wm_class .. "$"},
-    opacity = "0.9 0.85"
+    opacity = "0.95 0.9"
 })
 
 hl.window_rule({
@@ -62,5 +62,5 @@ hl.window_rule({
 hl.window_rule({
     name = "firefox_transparence",
     match = { class = "(?i)^firefox$" },
-    opacity = "0.9 0.85"
+    opacity = "0.95 0.9"
 })
