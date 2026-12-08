@@ -32,7 +32,8 @@ source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zs
 eval "$(starship init zsh)"
 fastfetch
 export EDITOR="fresh"
-export VISUAL="fresh"export PATH="$HOME/.cargo/bin:$PATH"
+export VISUAL="fresh"
+export PATH="$HOME/.cargo/bin:$PATH"
 
 # Created by `pipx` on 2026-10-26 01:10:32
-export PATH="$PATH:/home/jozet/.local/bin"
+export PATH="$PATH:$HOME/.local/bin"
