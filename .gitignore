@@ -2,3 +2,4 @@
 backend/build/
 .config/quickshell/Assets/
 */.vscode
+AGENTS.md
