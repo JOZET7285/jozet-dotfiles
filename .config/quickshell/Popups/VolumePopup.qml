@@ -7,27 +7,31 @@ import Quickshell.Io
 import "../Components"
 import "../Modules/Volume"
 
-BasePrincipalPopup {
+BasePopup {
     id: volumePopup
-    popupName: "volume"
+    popupId: "volume"
+
+    property int preferredWidth: 340
 
     popupContent: Component {
         Item {
             id: content
-            width: parent.width
-            height: 350 + playingApps.dinamicHeight
+            
+            implicitWidth:  volumePopup.preferredWidth            
+            implicitHeight: mainLayout.implicitHeight + 20
 
-            Behavior on height {
+            Behavior on implicitHeight {
                 NumberAnimation { duration: 180; easing.type: Easing.InOutQuad }
             }
 
             ColumnLayout {
-                anchors {
-                    fill: parent
-                    leftMargin: 10
-                    rightMargin: 10
-                }
-                spacing: 5
+                id: mainLayout
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.margins: 10
+                spacing: 10
+
 
                 Text {
                     text: "Volume"

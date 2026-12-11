@@ -50,7 +50,7 @@ Component {
                                         else SystemManager.mountUsbDevice(modelData.devicePath)
                                     }
                                 }
-                                Text { anchors.centerIn: parent; text: modelData.mounted ? "Dismount" : "Mount"; font.pixelSize: 11; font.bold: true; color: "white" }
+                                Text { anchors.centerIn: parent; text: modelData.mounted ? "Dismount" : "Mount"; font.pixelSize: 11; font.bold: true; color: Theme.dark_1_solid }
                             }
                         }
                     }

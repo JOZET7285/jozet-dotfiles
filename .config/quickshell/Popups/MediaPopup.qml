@@ -157,19 +157,19 @@ Rectangle {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.preferredHeight: 26 * scaleFactor
 
-                BasePillSimple {
+                BasePill {
                     icon: "\uf04a"
                     onClicked: {
                         SystemManager.mediaPrevious()
                         console.log("Previous media track")
                     }
                 }
-                BasePillSimple {
+                BasePill {
                     icon: SystemManager.mediaPlaying ? "\uf04c" : "\uf04b"
                     color_text: Theme.accent_text
                     onClicked: SystemManager.mediaPlayPause()
                 }
-                BasePillSimple {
+                BasePill {
                     icon: "\uf04e"
                     onClicked: SystemManager.mediaNext()
                 }

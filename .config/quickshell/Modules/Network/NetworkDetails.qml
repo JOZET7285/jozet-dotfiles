@@ -28,9 +28,9 @@ ColumnLayout {
 
         delegate: Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: 20 * scaleFactor
-            Layout.leftMargin: 10 * scaleFactor
-            Layout.rightMargin: 10 * scaleFactor
+            Layout.preferredHeight: 20 * Theme.scaleFactor
+            Layout.leftMargin: 10 * Theme.scaleFactor
+            Layout.rightMargin: 10 * Theme.scaleFactor
             
             Layout.topMargin: index === 0 ? 10 : 0
             Layout.bottomMargin: index === 2 ? 10 : 0
@@ -57,7 +57,7 @@ ColumnLayout {
                     return "";
                 }
                 color: Theme.accent_text
-                font.pixelSize: 13 * scaleFactor
+                font.pixelSize: 13 * Theme.scaleFactor
                 font.bold: true
             }
         }

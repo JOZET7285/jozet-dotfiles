@@ -152,7 +152,7 @@ Component {
                         Rectangle {
                             Layout.preferredWidth: 24; Layout.preferredHeight: 24; radius: 12
                             color: modelData.color
-                            border { color: SystemManager.riceSettings.theme.accent_color === modelData.key ? "white" : "transparent"; width: 2 }
+                            border { color: SystemManager.riceSettings.theme.accent_color === modelData.key ? Theme.text_color : "transparent"; width: 2 }
                             Behavior on border.color { ColorAnimation { duration: 150 } }
                             MouseArea {
                                 anchors.fill: parent; cursorShape: Qt.PointingHandCursor
@@ -282,7 +282,7 @@ Component {
                         visible: suggestCompact
                         text: "Sugerencia: activa Compact para aprovechar mejor tu pantalla"
                         font.pixelSize: 10
-                        color: Theme.color_y_text
+                        color: Theme.accentText("y")
                         wrapMode: Text.WordWrap
                     }
 
@@ -347,7 +347,7 @@ Component {
                                         shinyIndicator.color = Theme.color_2
                                         shinyIndicator.x = 2
                                     } else {
-                                        shinyIndicator.color = Theme.color_a_text
+                                        shinyIndicator.color = Theme.accent_text
                                         shinyIndicator.x = 20
                                     }
                                 }

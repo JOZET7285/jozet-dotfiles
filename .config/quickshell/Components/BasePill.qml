@@ -1,67 +1,144 @@
 import QtQuick
 import QtQuick.Layouts
+import ".."
 
 Rectangle {
-    id: pill
+    id: root
 
-    property var panelContext: ({ edge: "top", orientation: Qt.Horizontal })
-    readonly property bool isVertical: panelContext && panelContext.orientation === Qt.Vertical
-    readonly property string edge: (panelContext && panelContext.edge) || "top"
-    
-    property int horizontalPadding: 10
-    property int verticalPadding: 4
-    property int pillSpacing: 6
-    property color pillColor: "#24273a"
-    property color hoverColor: "#363a4f"
-    property color activeColor: "#494d64"
-    property bool active: false
-    property bool interactive: true
+    property string popupId: ""
+    property string monitorName: ""
+    property string text: ""
+    property string icon: ""
+    property color color_text: Theme.accent_text
+    property color color_icon: Theme.text_color
+    property bool fillWidth: false
+    property real pillHeight: 28 * Theme.scaleFactor
 
-    default property alias content: contentContainer.data
+    property bool active: popupId !== "" && PopupManager.isOpen(popupId, monitorName)
+    property color activeColor: Theme.accent_object
+    property color activeIconColor: Theme.color_1
+    property color activeTextColor: Theme.color_1
+
+    property real hoverOffsetX: 0
+    property real hoverOffsetY: -1.5 * Theme.scaleFactor
+    property real pressScale: 0.96
+    property real hoverScale: 1.03
 
     signal clicked()
-    signal secondaryClicked()
-    signal popupRequested(string popupKey, var anchorItem)
+    signal entered()
+    signal exited()
 
-    radius: isVertical ? Math.min(width, height) / 2 : height / 2
-    color: {
-        if (active) return activeColor
-        if (mouseArea.containsMouse && interactive) return hoverColor
-        return pillColor
+    default property alias content: pillContent.data
+    readonly property bool isPressed: maPillBtn.pressed
+    readonly property bool isHovered: maPillBtn.containsMouse
+
+    Layout.fillWidth: root.fillWidth
+    Layout.preferredHeight: root.pillHeight
+    Layout.preferredWidth: root.fillWidth ? -1 : (pillContent.implicitWidth + 20 * Theme.scaleFactor)
+
+    implicitWidth: pillContent.implicitWidth + 20 * Theme.scaleFactor
+    implicitHeight: root.pillHeight
+
+    radius: 5
+
+    color: root.active ? root.activeColor : "transparent"
+
+    scale: {
+        if (root.isPressed) return root.pressScale
+        if (root.isHovered) return root.hoverScale
+        return 1.0
     }
 
-    implicitWidth: isVertical
-        ? Math.max(32, contentContainer.childrenRect.width + verticalPadding * 2)
-        : Math.max(28, contentContainer.childrenRect.width + horizontalPadding * 2)
-
-    implicitHeight: isVertical
-        ? Math.max(28, contentContainer.childrenRect.height + horizontalPadding * 2)
-        : Math.max(26, contentContainer.childrenRect.height + verticalPadding * 2)
+    Behavior on scale {
+        NumberAnimation {
+            duration: 150
+            easing.type: Easing.OutCubic
+        }
+    }
 
     Behavior on color {
-        ColorAnimation { duration: 120 }
+        ColorAnimation {
+            duration: 150
+            easing.type: Easing.OutCubic
+        }
     }
 
     Item {
-        id: contentContainer
-        anchors.centerIn: parent
-        width: childrenRect.width
-        height: childrenRect.height
+        anchors.fill: parent
+
+        RowLayout {
+            id: pillContent
+            anchors.centerIn: parent
+            spacing: 6 * Theme.scaleFactor
+
+            transform: Translate {
+                x: root.isHovered ? root.hoverOffsetX : 0
+                y: root.isHovered ? root.hoverOffsetY : 0
+
+                Behavior on x {
+                    NumberAnimation {
+                        duration: 120
+                        easing.type: Easing.OutCubic
+                    }
+                }
+
+                Behavior on y {
+                    NumberAnimation {
+                        duration: 120
+                        easing.type: Easing.OutCubic
+                    }
+                }
+            }
+
+            Text {
+                Layout.alignment: Qt.AlignVCenter
+                visible: root.icon.length > 0
+                text: root.icon
+                color: root.active ? root.activeIconColor : root.color_icon
+                font.family: Theme.iconFont
+                font.pixelSize: 16 * Theme.scaleFactor
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+
+                Behavior on color {
+                    ColorAnimation {
+                        duration: 200
+                        easing.type: Easing.InOutQuad
+                    }
+                }
+            }
+
+            Text {
+                Layout.alignment: Qt.AlignVCenter
+                visible: root.text.length > 0 
+                text: root.text
+                color: root.active ? root.activeTextColor : root.color_text
+                font.pixelSize: 14 * Theme.scaleFactor
+                font.bold: true
+                elide: Text.ElideRight
+                horizontalAlignment: root.fillWidth ? Text.AlignLeft : Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+
+                Behavior on color {
+                    ColorAnimation {
+                        duration: 200
+                        easing.type: Easing.InOutQuad
+                    }
+                }
+            }
+        }
     }
 
     MouseArea {
-        id: mouseArea
+        id: maPillBtn
         anchors.fill: parent
-        enabled: pill.interactive
         hoverEnabled: true
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
-
-        onClicked: function(mouse) {
-            if (mouse.button === Qt.LeftButton) {
-                pill.clicked()
-            } else if (mouse.button === Qt.RightButton) {
-                pill.secondaryClicked()
-            }
+        cursorShape: Qt.PointingHandCursor
+        onClicked: {
+            root.clicked()
+            if (root.popupId !== "") PopupManager.toggle(root.popupId, root.monitorName)
         }
+        onEntered: root.entered()
+        onExited: root.exited()
     }
 }

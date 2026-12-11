@@ -6,26 +6,21 @@ import Quickshell
 import Quickshell.Io
 import "../Components"
 
-BasePrincipalPopup {
+BasePopup {
     id: powerPopup
-    popupName: "power"
+
+    popupId: "power"
 
     popupContent: Component {
         Item {
             id: content
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
             height: 240
+            width: 200
             
             ColumnLayout {
-                anchors {
-                    left: parent.left
-                    right: parent.right
-                    top: parent.top
-                    bottom: parent.bottom
-                    margins: 10
-                }
+                id: mainLayout
+                anchors.fill: parent
+                anchors.margins: 5
                 spacing: 10
 
                 Repeater {

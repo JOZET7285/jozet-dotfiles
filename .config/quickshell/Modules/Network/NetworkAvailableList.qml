@@ -73,7 +73,7 @@ Rectangle {
                         id: passwordField
                         color: Theme.text_color_secondary
                         Layout.fillWidth: false
-                        Layout.preferredWidth: 250 * scaleFactor
+                        Layout.preferredWidth: 250 * Theme.scaleFactor
                         Layout.fillHeight: true
                         echoMode: TextInput.Password
                         placeholderText: "password..."
@@ -83,7 +83,7 @@ Rectangle {
                         selectByMouse: true
 
                         background: Rectangle {
-                            implicitWidth: 280 * scaleFactor
+                            implicitWidth: 280 * Theme.scaleFactor
                             implicitHeight: 30
                             color: passwordField.activeFocus ? Theme.color_4 : Theme.color_3
                             radius: 10
@@ -110,7 +110,7 @@ Rectangle {
                             font.pixelSize: 12
                             font.bold: true
                             anchors.centerIn: parent
-                            color: Theme.color_g_text
+                            color: Theme.color_g
                         }
                         MouseArea {
                             id: maConnectNetBtn

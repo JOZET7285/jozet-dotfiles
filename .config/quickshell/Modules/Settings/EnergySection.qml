@@ -195,14 +195,14 @@ Component {
                                 height: implicitHeight; radius: 3; color: Theme.color_3
                                 Rectangle {
                                     width: brightnessSlider.visualPosition * parent.width
-                                    height: parent.height; color: Theme.color_y; radius: 3
+                                    height: parent.height; color: Theme.color_a_text; radius: 3
                                 }
                             }
                             handle: Rectangle {
                                 x: brightnessSlider.leftPadding + brightnessSlider.visualPosition * (brightnessSlider.availableWidth - width)
                                 y: brightnessSlider.topPadding + brightnessSlider.availableHeight / 2 - height / 2
                                 implicitWidth: 12; implicitHeight: 12; radius: 6
-                                color: brightnessSlider.pressed ? Theme.color_y_solid : Theme.color_y
+                                 color: brightnessSlider.pressed ? Theme.color_a_text : Theme.color_a_text
                             }
                         }
                         Text { 
@@ -343,7 +343,7 @@ Component {
                             text: powerProfilesColumn.customMode ? "Manual mode:" : "Automatic mode:"
                             font.pixelSize: 12
                             font.bold: true
-                            color: powerProfilesColumn.customMode ? Theme.color_y_text : Theme.color_a_text
+                            color: powerProfilesColumn.customMode ? Theme.accentText("y") : Theme.accent_text
                             verticalAlignment: Text.AlignVCenter
                             Layout.fillWidth: true
                         }
@@ -356,7 +356,7 @@ Component {
                                 anchors.centerIn: parent
                                 text: "\uf013"
                                 font.pixelSize: 10
-                                color: Theme.color_y_text
+                                color: Theme.accentText("y")
                                 visible: powerProfilesColumn.customMode
                             }
                         }
@@ -403,7 +403,7 @@ Component {
                             text: "Custom mode: battery-based profiles are ignored. Changing the active profile or its settings enables it automatically."
                             font.pixelSize: 10
                             font.italic: true
-                            color: Theme.color_y_text
+                            color: Theme.accentText("y")
                             verticalAlignment: Text.AlignVCenter
                             wrapMode: Text.WordWrap
                             Layout.fillWidth: true

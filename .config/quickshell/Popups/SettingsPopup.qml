@@ -9,9 +9,8 @@ import "../Modules/Settings"
 
 BasePopup {
     id: settingsPopup
-    customWidth: 700
     property string screenName: modelData.name
-    ipcTarget: "settings-"+screenName
+    popupId: "settings"
 
     property int configIndex: 0
     property int sectionIndex: 0

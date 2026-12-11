@@ -1,54 +1,67 @@
 import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
-import Quickshell.Wayland
 import "../Components/"
-import Jozet.System 1.0
 
 Item {
-    id: basePopupRoot
+    id: baseRoot
 
-    property bool open: false
+    signal opened()
+    signal closed()
+
+    property bool open: PopupManager.isOpen(popupId, monitorName)
     property bool animating: false
-    property int customWidth: 300
-    property int customHeight: 0
-    property string ipcTarget: ""
-    property bool shadows: SystemManager.getSetting("theme.panel.shadows") === true
-
-    Connections {
-        target: SystemManager
-        function onRiceSettingsChanged(){
-            basePopupRoot.shadows = SystemManager.getSetting("theme.panel.shadows") === true
-        }
-    }
-    
+    property string popupId: ""
+    property string monitorName: ""
+    property string slideFrom: "top" // "top" | "left" | "right"
+    property int fallbackWidth: 420
+    property int fallbackHeight: 560
     property Component popupContent: null
-    property real contentScale: 1.0
+    readonly property var slotTable: ({
+        appLauncher: "left",
+        clock: "bottom", event: "bottom", agenda: "bottom",
+        clipboard: "bottom", notification: "bottom", wallpaper: "bottom"
+    })
+    function slotOf(id) { return slotTable[id] || "main" }
 
-    focus: true
-    width: customWidth
-    height: (open || animating) && contentLoader.item ? contentLoader.item.popupHeight : 0
+    readonly property string ipcTarget: popupId !== "" ? popupId + "Popup-" + monitorName : ""
+    readonly property bool isHorizontal: baseRoot.slideFrom === "left" || baseRoot.slideFrom === "right"
+
+    readonly property int contentWidth: (contentLoader.item && contentLoader.item.popupWidth > 0)
+        ? contentLoader.item.popupWidth
+        : fallbackWidth
+
+    readonly property int contentHeight: (contentLoader.item && contentLoader.item.popupHeight > 0)
+        ? contentLoader.item.popupHeight
+        : fallbackHeight
+
+    width: {
+        if (!isHorizontal) return parent ? parent.width : contentWidth
+        return (open || animating) ? contentWidth : 0
+    }
+
+    height: {
+        if (isHorizontal) return parent ? parent.height : contentHeight
+        return (open || animating) ? contentHeight : 0
+    }
+
+    clip: true
     visible: open || animating
 
     onOpenChanged: {
         if (open) {
-            contentLoader.active = true;
-        } else {
-            if (contentLoader.item) {
-                contentLoader.item.startCloseAnimation();
-            }
+            contentLoader.active = true
+        } else if (contentLoader.item) {
+            contentLoader.item.startCloseAnimation()
         }
     }
 
     IpcHandler {
-        target: basePopupRoot.ipcTarget
-        enabled: target !== undefined && target !== ""
-        function toggle(): void { basePopupRoot.open = !basePopupRoot.open }
-        function show(): void { basePopupRoot.open = true }
-        function hide(): void { basePopupRoot.open = false }
+        target: baseRoot.ipcTarget
+        enabled: baseRoot.ipcTarget !== ""
+        function toggle(): void { PopupManager.toggle(baseRoot.popupId, baseRoot.monitorName) }
+        function show(): void   { PopupManager.open(baseRoot.popupId, baseRoot.monitorName) }
+        function hide(): void   { PopupManager.close(baseRoot.popupId, baseRoot.monitorName) }
     }
 
     Loader {
@@ -60,55 +73,57 @@ Item {
 
     Component {
         id: wrapperComponent
-
         Item {
             id: internalRoot
-            scale: basePopupRoot.contentScale
-            transformOrigin: Item.TopLeft
-            x: 0
-            y: 0
-            width: parent.width / Math.max(basePopupRoot.contentScale, 0.05)
-            height: internalRoot.popupHeight / Math.max(basePopupRoot.contentScale, 0.05)
+            anchors.fill: parent
 
-            readonly property int popupHeight: basePopupRoot.customHeight != 0 ? basePopupRoot.customHeight : (loaderForContent.implicitHeight + 40) * basePopupRoot.contentScale
+            readonly property int popupWidth: loaderForContent.item
+                ? (loaderForContent.item.width > 0 ? loaderForContent.item.width : loaderForContent.implicitWidth)
+                : baseRoot.fallbackWidth
+
+            readonly property int popupHeight: loaderForContent.item
+                ? (loaderForContent.item.height > 0 ? loaderForContent.item.height : loaderForContent.implicitHeight)
+                : baseRoot.fallbackHeight
+
+            function closedX() {
+                if (baseRoot.slideFrom === "left") return -popupWidth
+                if (baseRoot.slideFrom === "right") return popupWidth
+                return 0
+            }
+
+            function closedY() {
+                if (baseRoot.slideFrom === "top") return -popupHeight
+                return 0
+            }
 
             Component.onCompleted: {
-                container.y = -internalRoot.height;
-                basePopupRoot.animating = true;
-                openAnim.start();
+                container.x = closedX()
+                container.y = closedY()
+                baseRoot.animating = true
+                openAnim.start()
             }
 
             function startCloseAnimation() {
-                basePopupRoot.animating = true;
-                closeAnim.start();
+                openAnim.stop()
+                baseRoot.animating = true
+                closeAnim.start()
             }
 
             Rectangle {
                 id: container
-                width: parent.width
-                height: parent.height
+                width: internalRoot.popupWidth
+                height: internalRoot.popupHeight
                 color: Theme.color_1_solid
-                radius: 10
+                border.color: Theme.shinyEdge ? Theme.accent_object : Theme.color_3_solid
+                radius: Theme.roundedCorners ? 5 : 0
                 clip: true
-                border {
-                    color: Theme.color_3_solid
-                    width: 1
-                }
-                layer.enabled: basePopupRoot.shadows
-                layer.effect: MultiEffect {
-                    shadowEnabled: true
-                    shadowBlur: 0.7
-                    shadowColor: Theme.dark_1
-                    shadowVerticalOffset: 7
-                    shadowHorizontalOffset: 0
-                    shadowScale: 1.015
-                }
+
+                Behavior on border.color { ColorAnimation { duration: 250 } }
+                Behavior on radius{ ColorAnimation { duration: 250 } }
                 
                 Loader {
                     id: loaderForContent
-                    anchors.fill: parent
-                    anchors.margins: 10
-                    sourceComponent: basePopupRoot.popupContent
+                    sourceComponent: baseRoot.popupContent
                 }
             }
 
@@ -116,27 +131,44 @@ Item {
                 id: openAnim
                 SpringAnimation {
                     target: container
+                    property: "x"
+                    to: 0
+                    spring: 2.5
+                    damping: 0.25
+                }
+                SpringAnimation {
+                    target: container
                     property: "y"
                     to: 0
-                    spring: 3.5
-                    damping: 0.3
+                    spring: 2.5
+                    damping: 0.25
                 }
-                onStopped: { basePopupRoot.animating = false; }
+                onStopped: {
+                    baseRoot.animating = false
+                    baseRoot.opened()
+                }
             }
 
             ParallelAnimation {
                 id: closeAnim
                 PropertyAnimation {
                     target: container
+                    property: "x"
+                    to: internalRoot.closedX()
+                    duration: 220
+                    easing.type: Easing.InCubic
+                }
+                PropertyAnimation {
+                    target: container
                     property: "y"
-                    to: -internalRoot.height
+                    to: internalRoot.closedY()
                     duration: 220
                     easing.type: Easing.InCubic
                 }
                 onStopped: {
-                    basePopupRoot.animating = false
+                    baseRoot.animating = false
                     contentLoader.active = false
-                    gc()
+                    baseRoot.closed()
                 }
             }
         }

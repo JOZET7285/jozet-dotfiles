@@ -4,12 +4,18 @@ import QtQuick.Layouts
 import "../Components/"
 import "../Modules/Network"
 
-BasePrincipalPopup {
+BasePopup {
     id: networkPopup
-    popupName: "network"
+
+    popupId: "network"
 
     property string selectedConnectionType: "auto"
-    property var connection: SystemManager.ethernetInfo.status == "up" ? SystemManager.ethernetInfo : SystemManager.wifiInfo
+    readonly property var connection:
+        selectedConnectionType === "ethernet" ? SystemManager.ethernetInfo
+    : selectedConnectionType === "wifi"     ? SystemManager.wifiInfo
+    : (SystemManager.ethernetInfo.status === "up" ? SystemManager.ethernetInfo : SystemManager.wifiInfo)
+
+    onSelectedConnectionTypeChanged: if (selectedConnectionType === "wifi") SystemManager.scanNetworks()
 
     function availableListHeight() {
         if (connection.type !== "wifi" || connection.status === "up")
@@ -20,12 +26,6 @@ BasePrincipalPopup {
         return Math.min(n * 43 + (n - 1) * 8, 350)
     }
 
-    onSelectedConnectionTypeChanged: {
-        if (selectedConnectionType === "ethernet") connection = SystemManager.ethernetInfo
-        else if (selectedConnectionType === "wifi") { connection = SystemManager.wifiInfo; SystemManager.scanNetworks(); }
-        else connection = SystemManager.ethernetInfo.status == "up" ? SystemManager.ethernetInfo : SystemManager.wifiInfo
-    }
-    
     onOpenChanged: {
         if (connection.type === "wifi" && open) {
             SystemManager.scanNetworks();
@@ -34,15 +34,15 @@ BasePrincipalPopup {
 
     popupContent: Component {
         Item {
-            width: networkPopup.width
-            height: {
+            implicitWidth: networkPopup.width
+            implicitHeight: {
                 if (connection.type === "wifi" && connection.status === "up")
-                    return 550
+                    return 560
                 if (connection.type === "ethernet")
                     return connection.status === "up" ? 220 : 120
                 return 20 + 22 + 45 + 2 * 10 + networkPopup.availableListHeight()
             }
-            Behavior on height { NumberAnimation { duration: 180; easing.type: Easing.InOutQuad } }
+            Behavior on implicitHeight { NumberAnimation { duration: 180; easing.type: Easing.InOutQuad } }
 
             ColumnLayout {
                 anchors.fill: parent

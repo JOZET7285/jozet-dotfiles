@@ -28,7 +28,7 @@ Component {
                         anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                         onClicked: SystemManager.scanBluetooth(true)
                     }
-                    Text { anchors.centerIn: parent; text: "Scan"; font.pixelSize: 11; font.bold: true; color: "white" }
+                    Text { anchors.centerIn: parent; text: "Scan"; font.pixelSize: 11; font.bold: true; color: Theme.dark_1_solid }
                 }
                 ListView {
                     Layout.fillWidth: true; Layout.fillHeight: true; clip: true

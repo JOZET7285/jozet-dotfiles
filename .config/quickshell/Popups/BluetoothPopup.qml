@@ -4,19 +4,20 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import "../Components/"
 import "../Modules/Bluetooth"
+import Jozet.System 1.0
 
-BasePrincipalPopup {
+BasePopup {
     id: bluetoothPopup
-    popupName: "bluetooth"
+    popupId: "bluetooth"
 
     property string connectingAddress: ""
     property bool scanning: false
 
     popupContent: Component {
         Item {
-            width: 400
-            height: Math.max(connectedListView.Layout.preferredHeight + availableList.heightItem + 140, 150)
-            Behavior on height { 
+            implicitWidth: 400
+            implicitHeight: Math.max(connectedListView.Layout.preferredHeight + availableList.heightItem + 140, 150)
+            Behavior on implicitHeight { 
                 NumberAnimation { duration: 180; easing.type: Easing.InOutQuad } 
             }
 
@@ -34,10 +35,12 @@ BasePrincipalPopup {
             }
 
             ColumnLayout {
-                anchors.fill: parent
-                anchors.margins: 15
+                id: mainLayout
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.margins: 10
                 spacing: 10
-                clip: true
 
                 Label {
                     text: "Connected"

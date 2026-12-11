@@ -6,42 +6,29 @@ import Quickshell.Io
 import "../Components"
 import "../Modules/AppLauncher"
 
-BasePrincipalPopup{
+BasePopup{
     id: appLauncher
 
+    popupId: "appLauncher"
+    
     property string searchQuery: ""
-    property string currentMonitor: modelData.name
-
-    width: 450 * scaleFactor
-    anchors.top: leftLand.bottom
-    anchors.left: leftLand.left
-    anchors.leftMargin: 10
-
-    popupName: "appLauncher"
 
     onOpenChanged: if (open) searchQuery = ""
 
     onClosed: appLauncher.forceActiveFocus()
 
-    function closeLauncher() { appLauncher.open = false }
-    function launch(app) {
-        if (app && app.command && app.command.length > 0) {
-            Quickshell.execDetached(app.command)
-            appLauncher.closeLauncher()
-        }
-    }
     
     popupContent: Component {
         Item {
-            width: appLauncher.width
-            height: 560
-            anchors.leftMargin: 5
-            clip: true
+            width:  isHorizontal ? ((open || animating) ? contentWidth : 0) : contentWidth
 
+            height: 600
+            clip: true
             RowLayout {
                 id: header
                 anchors.left: parent.left
                 anchors.top: parent.top
+                anchors.margins: 10
                 height: 22
                 width: parent.width - 20
 
@@ -68,7 +55,7 @@ BasePrincipalPopup{
                 width: parent.width - 20
                 radius: 5
                 clip: true
-                anchors.topMargin: 10
+                anchors.margins: 5
                 
                 SearchWrapper { }
             }
@@ -79,7 +66,7 @@ BasePrincipalPopup{
                     left: parent.left
                     right: parent.right
                     top: searchWrapper.bottom
-                    margins: 10
+                    margins: 5
                     bottom: parent.bottom
                 }
                 

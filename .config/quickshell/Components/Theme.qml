@@ -5,144 +5,245 @@ import QtQuick
 QtObject {
     id: themeRoot
 
+    readonly property Connections _systemConnections: Connections {
+        target: SystemManager
+        function onRiceSettingsChanged() {
+            themeRoot.scaleFactor    = SystemManager.getSetting("theme.panel.size")
+            themeRoot.compactMode    = SystemManager.getSetting("theme.panel.compact")
+            themeRoot.shinyEdge      = SystemManager.getSetting("theme.panel.shiny_edge")
+            themeRoot.floating       = SystemManager.getSetting("theme.panel.floating")
+            themeRoot.roundedCorners = SystemManager.getSetting("theme.panel.rounded_corners")
+        }
+    }
+
+    // --- Safe settings / matugen readers ---
+    readonly property var _riceSettings: {
+        try {
+            return SystemManager.riceSettings || null
+        } catch (e) {
+            return null
+        }
+    }
+
+    readonly property var _themeCfg: {
+        try {
+            return (_riceSettings && _riceSettings.theme) ? _riceSettings.theme : null
+        } catch (e) {
+            return null
+        }
+    }
+
+    readonly property var _matugen: {
+        try {
+            return SystemManager.matugenColors || null
+        } catch (e) {
+            return null
+        }
+    }
+
     readonly property bool isDark: {
         try {
-            return SystemManager.riceSettings.theme.mode !== "light"
-        } catch(e) {
+            return _themeCfg ? (_themeCfg.mode !== "light") : true
+        } catch (e) {
             return true
         }
     }
 
-    // --- Dark palette ---
-    readonly property color dark_1: '#d81a1a1a'
-    readonly property color dark_1_solid: '#1a1a1a'
-    readonly property color dark_2: '#d82b2b2b'
-    readonly property color dark_2_solid: '#2b2b2b'
-    readonly property color dark_3: '#d83c3c3c'
-    readonly property color dark_3_solid: '#3c3c3c'
-    readonly property color dark_4: '#d84d4d4d'
-    readonly property color dark_4_solid: '#4d4d4d'
+    readonly property bool useMatugenBg: {
+        try {
+            return Boolean(_themeCfg && _themeCfg.bg_use_matugen === true)
+        } catch (e) {
+            return false
+        }
+    }
 
-    // --- Light palette ---
-    readonly property color light_1: '#d8f4f4f4'
-    readonly property color light_1_solid: '#f4f4f4'
-    readonly property color light_2: '#d8d3d3d3'
-    readonly property color light_2_solid: '#d3d3d3'
-    readonly property color light_3: '#d8b2b2b2'
-    readonly property color light_3_solid: '#b2b2b2'
-    readonly property color light_4: '#d8a1a1a1'
-    readonly property color light_4_solid: '#a1a1a1'
+    readonly property string _accentKey: {
+        try {
+            return (_themeCfg && _themeCfg.accent_color) ? String(_themeCfg.accent_color) : "b"
+        } catch (e) {
+            return "b"
+        }
+    }
 
-    // --- Accent colors (same for both themes) ---
-    readonly property color color_b: '#d887edff'
-    readonly property color color_b_solid: '#87edff'
-    readonly property color color_b_accent: '#4ac6ff'
-    readonly property color color_b_dark: '#d85787ff'
+    // --- Color helpers ---
+    function toSolid(colorValue) {
+        var c = Qt.color(colorValue)
+        return Qt.rgba(c.r, c.g, c.b, 1.0)
+    }
 
-    readonly property color color_p: '#d8c987ff'
-    readonly property color color_p_solid: '#bb87ff'
-    readonly property color color_p_accent: '#bd4aff'
-    readonly property color color_p_dark: '#ee00ff'
+    function toAlpha(colorValue, alpha) {
+        var c = Qt.color(colorValue)
+        return Qt.rgba(c.r, c.g, c.b, alpha)
+    }
 
-    readonly property color color_g: '#d8a7ff87'
-    readonly property color color_g_solid: '#afff92'
-    readonly property color color_g_accent: '#46ff40'
-    readonly property color color_g_dark: '#06ab00'
+    function toText(colorValue, darkMode) {
+        var c = Qt.color(colorValue)
+        return darkMode ? Qt.rgba(c.r, c.g, c.b, 1.0) : Qt.darker(c, 1.45)
+    }
 
-    readonly property color color_y: '#d8ffe987'
-    readonly property color color_y_solid: '#f4ff92'
-    readonly property color color_y_accent: '#f0ff65'
-    readonly property color color_y_dark: '#ffbb00'
+    function getBase(key) {
+        return objectBaseColors[key] || objectBaseColors.b
+    }
 
-    readonly property color color_o: '#d8ffae78'
-    readonly property color color_o_solid: '#ffae78'
-    readonly property color color_o_accent: '#ff8045'
-    readonly property color color_o_dark: '#ff4d00'
+    // --- Base object colors (for future modules/objects) ---
+    readonly property var objectBaseColors: ({
+        b: "#87edff",
+        p: "#bb87ff",
+        g: "#afff92",
+        y: "#f4ff92",
+        o: "#ffae78",
+        r: "#ff4d4d"
+    })
 
-    readonly property color color_r: '#d8ff4d4d'
-    readonly property color color_r_solid: '#ff4d4d'
-    readonly property color color_r_accent: '#ff2d2d'
-    readonly property color color_r_dark: '#ff0000'
+    readonly property color color_b_solid: toSolid(objectBaseColors.b)
+    readonly property color color_p_solid: toSolid(objectBaseColors.p)
+    readonly property color color_g_solid: toSolid(objectBaseColors.g)
+    readonly property color color_y_solid: toSolid(objectBaseColors.y)
+    readonly property color color_o_solid: toSolid(objectBaseColors.o)
+    readonly property color color_r_solid: toSolid(objectBaseColors.r)
 
-    // --- Text color ---
-    readonly property color text_color: isDark ? '#fff' : '#1a1a1a'
-    readonly property color text_color_secondary: isDark ? '#aaa' : '#555'
+    readonly property color color_b: toAlpha(objectBaseColors.b, 0.85)
+    readonly property color color_p: toAlpha(objectBaseColors.p, 0.85)
+    readonly property color color_g: toAlpha(objectBaseColors.g, 0.85)
+    readonly property color color_y: toAlpha(objectBaseColors.y, 0.85)
+    readonly property color color_o: toAlpha(objectBaseColors.o, 0.85)
+    readonly property color color_r: toAlpha(objectBaseColors.r, 0.85)
 
-    readonly property color color_y_text: isDark ? color_y_solid : color_y_dark
-    readonly property color color_b_text: isDark ? color_b_solid : color_b_dark
-    readonly property color color_g_text: isDark ? color_g_solid : color_g_dark
-    readonly property color color_o_text: isDark ? color_o_solid : color_o_dark
-    readonly property color color_r_text: isDark ? color_r_solid : color_r_dark
-    readonly property color color_p_text: isDark ? color_p_solid : color_p_dark
-    
-    // --- Matugen Colors ---
-    readonly property color color_matugen: SystemManager.matugenColors.accent || (isDark ? color_b_solid : color_b_dark)
-    readonly property color color_matugen_accent2: SystemManager.matugenColors.accent2 || color_matugen
-    readonly property color color_matugen_accent3: SystemManager.matugenColors.accent3 || color_matugen
-    readonly property color color_matugen_surface: SystemManager.matugenColors.surface || (isDark ? dark_1_solid : light_1_solid)
+    // --- Dark & Light base surfaces ---
+    readonly property color dark_1_solid: "#1a1a1a"
+    readonly property color dark_2_solid: "#2b2b2b"
+    readonly property color dark_3_solid: "#3c3c3c"
+    readonly property color dark_4_solid: "#4d4d4d"
+
+    readonly property color dark_1: toAlpha(dark_1_solid, 0.85)
+    readonly property color dark_2: toAlpha(dark_2_solid, 0.85)
+    readonly property color dark_3: toAlpha(dark_3_solid, 0.85)
+    readonly property color dark_4: toAlpha(dark_4_solid, 0.85)
+
+    readonly property color light_1_solid: "#f4f4f4"
+    readonly property color light_2_solid: "#d3d3d3"
+    readonly property color light_3_solid: "#b2b2b2"
+    readonly property color light_4_solid: "#a1a1a1"
+
+    readonly property color light_1: toAlpha(light_1_solid, 0.85)
+    readonly property color light_2: toAlpha(light_2_solid, 0.85)
+    readonly property color light_3: toAlpha(light_3_solid, 0.85)
+    readonly property color light_4: toAlpha(light_4_solid, 0.85)
+
+    // --- Text colors ---
+    readonly property color text_color: isDark ? "#ffffff" : "#1a1a1a"
+    readonly property color text_color_secondary: isDark ? "#aaaaaa" : "#555555"
+
+    // --- Matugen colors ---
+    readonly property color color_matugen: (_matugen && _matugen.accent)
+        ? toSolid(_matugen.accent)
+        : (isDark ? color_b_solid : Qt.darker(color_b_solid, 1.4))
+
+    readonly property color color_matugen_accent2: (_matugen && _matugen.accent2)
+        ? toSolid(_matugen.accent2)
+        : color_matugen
+
+    readonly property color color_matugen_accent3: (_matugen && _matugen.accent3)
+        ? toSolid(_matugen.accent3)
+        : color_matugen
+
+    readonly property color color_matugen_surface: (_matugen && _matugen.surface)
+        ? toSolid(_matugen.surface)
+        : (isDark ? dark_1_solid : light_1_solid)
 
     readonly property color matugen_1: color_matugen_surface
     readonly property color matugen_2: isDark ? Qt.lighter(color_matugen_surface, 1.4) : Qt.darker(color_matugen_surface, 1.1)
     readonly property color matugen_3: isDark ? Qt.lighter(color_matugen_surface, 1.8) : Qt.darker(color_matugen_surface, 1.25)
     readonly property color matugen_4: isDark ? Qt.lighter(color_matugen_surface, 2.2) : Qt.darker(color_matugen_surface, 1.4)
 
-    readonly property bool useMatugenBg: {
-        try { return SystemManager.riceSettings.theme.bg_use_matugen === true }
-        catch(e) { return false }
-    }
-
-    readonly property color color_1: useMatugenBg ? matugen_1 : (isDark ? dark_1 : light_1)
-    readonly property color color_2: useMatugenBg ? matugen_2 : (isDark ? dark_2 : light_2)
-    readonly property color color_3: useMatugenBg ? matugen_3 : (isDark ? dark_3 : light_3)
-    readonly property color color_4: useMatugenBg ? matugen_4 : (isDark ? dark_4 : light_4)
-
+    // --- Active surface palette ---
     readonly property color color_1_solid: useMatugenBg ? matugen_1 : (isDark ? dark_1_solid : light_1_solid)
     readonly property color color_2_solid: useMatugenBg ? matugen_2 : (isDark ? dark_2_solid : light_2_solid)
     readonly property color color_3_solid: useMatugenBg ? matugen_3 : (isDark ? dark_3_solid : light_3_solid)
     readonly property color color_4_solid: useMatugenBg ? matugen_4 : (isDark ? dark_4_solid : light_4_solid)
 
+    readonly property color color_1: toAlpha(color_1_solid, 0.85)
+    readonly property color color_2: toAlpha(color_2_solid, 0.85)
+    readonly property color color_3: toAlpha(color_3_solid, 0.85)
+    readonly property color color_4: toAlpha(color_4_solid, 0.85)
+
+    // --- Accents ---
     readonly property var accentPalette: ({
-        b:  { solid: color_b_solid,  accent: color_b_accent,  dark: color_b_dark },
-        p:  { solid: color_p_solid,  accent: color_p_accent,  dark: color_p_dark },
-        g:  { solid: color_g_solid,  accent: color_g_accent,  dark: color_g_dark },
-        y:  { solid: color_y_solid,  accent: color_y_accent,  dark: color_y_dark },
-        o:  { solid: color_o_solid,  accent: color_o_accent,  dark: color_o_dark },
-        r:  { solid: color_r_solid,  accent: color_r_accent,  dark: color_r_dark },
-        m:  { solid: color_matugen,         accent: color_matugen,         dark: color_matugen },
-        m2: { solid: color_matugen_accent2, accent: color_matugen_accent2, dark: color_matugen_accent2 },
-        m3: { solid: color_matugen_accent3, accent: color_matugen_accent3, dark: color_matugen_accent3 }
+        b:  { solid: color_b_solid,  dark: Qt.darker(color_b_solid, 1.4) },
+        p:  { solid: color_p_solid,  dark: Qt.darker(color_p_solid, 1.4) },
+        g:  { solid: color_g_solid,  dark: Qt.darker(color_g_solid, 1.4) },
+        y:  { solid: color_y_solid,  dark: Qt.darker(color_y_solid, 1.4) },
+        o:  { solid: color_o_solid,  dark: Qt.darker(color_o_solid, 1.4) },
+        r:  { solid: color_r_solid,  dark: Qt.darker(color_r_solid, 1.4) },
+        m:  { solid: color_matugen,         dark: color_matugen },
+        m2: { solid: color_matugen_accent2, dark: color_matugen_accent2 },
+        m3: { solid: color_matugen_accent3, dark: color_matugen_accent3 }
     })
 
     function accentText(key) {
         var entry = themeRoot.accentPalette[key]
         if (entry) return isDark ? entry.solid : entry.dark
-        return isDark ? color_b_solid : color_b_dark
+        return isDark ? color_b_solid : Qt.darker(color_b_solid, 1.4)
     }
 
     readonly property color color_a_text: {
-        var key = SystemManager.riceSettings.theme.accent_color
-        if (key === "bw") return text_color
-        return themeRoot.accentText(key)
+        if (_accentKey === "bw") return text_color
+        return themeRoot.accentText(_accentKey)
     }
 
-    // --- Semantic accent levels (test) ---
-    // accent_text: accent2 when available (matugen), else current accent
     readonly property color accent_text: {
-        var key = SystemManager.riceSettings.theme.accent_color
-        if (key === "bw") return text_color
-        if (key === "m" || key === "m2") return color_matugen_accent2
-        return themeRoot.accentText(key)
+        if (_accentKey === "bw") return text_color
+        if (_accentKey === "m" || _accentKey === "m2") return color_matugen_accent2
+        return themeRoot.accentText(_accentKey)
     }
 
-    // accent_object: accent3 when available (matugen), else current accent
     readonly property color accent_object: {
-        var key = SystemManager.riceSettings.theme.accent_color
-        if (key === "bw") return text_color
-        if (key === "m" || key === "m2" || key === "m3") return color_matugen_accent3
-        return themeRoot.accentText(key)
+        if (_accentKey === "bw") return text_color
+        if (_accentKey === "m" || _accentKey === "m2" || _accentKey === "m3") return color_matugen_accent3
+        return themeRoot.accentText(_accentKey)
     }
 
     // --- Layout / Typography ---
+    property real scaleFactor: {
+        try {
+            return SystemManager.getSetting("theme.panel.size")
+        } catch (e) {
+            return 1.0
+        }
+    }
+
+    property bool compactMode: {
+        try {
+            return SystemManager.getSetting("theme.panel.compact")
+        } catch (e) {
+            return false
+        }
+    }
+
+    property bool shinyEdge: {
+        try {
+            return SystemManager.getSetting("theme.panel.shiny_edge")
+        } catch (e) {
+            return false
+        }
+    }
+    
+    property bool floating: {
+        try {
+            return SystemManager.getSetting("theme.panel.floating")
+        } catch (e) {
+            return false
+        }
+    }
+
+    property bool roundedCorners: {
+        try {
+            return SystemManager.getSetting("theme.panel.rounded_corners")
+        } catch (e) {
+            return false
+        }
+    }
+
     readonly property int radius: 12
     readonly property int height: 35
     readonly property string fontName: "Inter"

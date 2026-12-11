@@ -61,7 +61,7 @@ Rectangle {
                 Rectangle {
                     width: volumeSlider.visualPosition * parent.width
                     height: parent.height
-                    color: Theme.color_y_text
+                    color: Theme.color_y
                     radius: 8
                 }
             }

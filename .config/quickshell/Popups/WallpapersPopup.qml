@@ -8,8 +8,9 @@ import Quickshell.Io
 import Quickshell.Wayland
 import "../Components/"
 
-BasePopupBottom {
-    id: wallpaperSelector
+BasePopup {
+    id: wallpapersPopup
+    popupId: "wallpapers"
     
     property url wallpaperFolder: {
         let envDir = Quickshell.env("WALLPAPER_DIR");
@@ -22,10 +23,6 @@ BasePopupBottom {
     property int focusedIndex: 0
     property string activeWallpaper: SystemManager.getSetting("theme.wallpaper_path")
     property string focusedWallpaper: ""
-
-    customWidth: 700
-    customHeight: 440
-    ipcTarget: "wallpaperSelector-" + currentMonitor
 
     Process {
         id: setWallpaper
@@ -44,8 +41,8 @@ BasePopupBottom {
 
     popupContent: Component {
         Item {
-            anchors.centerIn: parent
-            anchors.fill: parent
+            width: 900
+            height: 500
             
             Component.onCompleted: {
                 findAndFocusActiveWallpaper();
@@ -80,7 +77,7 @@ BasePopupBottom {
 
             FolderListModel {
                 id: wallpaperModel
-                folder: wallpaperSelector.wallpaperFolder
+                folder: wallpapersPopup.wallpaperFolder
                 nameFilters: ["*.jpg", "*.jpeg", "*.png", "*.gif", "*.webp"]
                 showDirs: false
                 onStatusChanged: {
@@ -105,7 +102,7 @@ BasePopupBottom {
             function findAndFocusActiveWallpaper() {
                 for (let i = 0; i < wallpaperModel.count; i++) {
                     let path = wallpaperModel.get(i, "filePath");
-                    if (path === wallpaperSelector.activeWallpaper) {
+                    if (path === wallpapersPopup.activeWallpaper) {
                         focusedIndex = i;
                         focusedWallpaper = path;
                         grid.positionViewAtIndex(focusedIndex, GridView.Contain);
@@ -151,8 +148,8 @@ BasePopupBottom {
                 setWallpaper.running = true
 
                 SystemManager.setSetting("theme.wallpaper_path", path)
-                wallpaperSelector.activeWallpaper = path
-                wallpaperSelector.open = false 
+                wallpapersPopup.activeWallpaper = path
+                wallpapersPopup.open = false 
 
                 var mode = SystemManager.riceSettings.theme.mode
                 runMatugen.command = ["sh", "-c",
@@ -239,7 +236,7 @@ BasePopupBottom {
                     right: parent.right
                 }
 
-                cellWidth: (wallpaperSelector.customWidth - 20) / 4
+                cellWidth: (wallpapersPopup.customWidth - 20) / 4
                 cellHeight: 100
                 model: wallpaperModel
                 clip: true
@@ -252,7 +249,7 @@ BasePopupBottom {
                 }
                 
                 delegate: Rectangle {
-                    readonly property bool isActive: model.filePath == wallpaperSelector.activeWallpaper
+                    readonly property bool isActive: model.filePath == wallpapersPopup.activeWallpaper
                     readonly property bool isFocused: index == focusedIndex || imageHover.containsMouse
 
                     width: grid.cellWidth - (isFocused ? 6 : 12)

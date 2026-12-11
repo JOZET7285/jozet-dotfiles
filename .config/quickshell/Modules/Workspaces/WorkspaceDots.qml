@@ -1,14 +1,14 @@
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
-import "../../Components"
+import "../../Components/"
 import Jozet.System 1.0
 
 Row {
     id: root
     spacing: 6
     property int workspaceCount: 10
-
+    property string monitorName: ""
     property var focusedMonitor: {
         var name = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : ""
         var monitors = SystemManager.workspaces || []

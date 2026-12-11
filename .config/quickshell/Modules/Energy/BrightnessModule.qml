@@ -8,7 +8,7 @@ import "../../Components"
 Rectangle {
     Layout.fillWidth: true
     Layout.fillHeight: false
-    Layout.preferredHeight: 70 * scaleFactor
+    Layout.preferredHeight: 70 * Theme.scaleFactor
     color: Theme.color_2
     radius: 20
     ColumnLayout {
@@ -35,7 +35,7 @@ Rectangle {
                 Rectangle {
                     width: brightnessSlider.visualPosition * parent.width
                     height: parent.height
-                    color: Theme.color_y_text
+                    color: Theme.accentText("y")
                     radius: 3
                 }
             }
@@ -45,7 +45,7 @@ Rectangle {
                 implicitWidth: 12
                 implicitHeight: 12
                 radius: 6
-                color: brightnessSlider.pressed ? Theme.color_y_solid : Theme.color_y_text
+                color: brightnessSlider.pressed ? Theme.toSolid(Theme.color_y) : Theme.accentText("y")
 
                 Behavior on color { ColorAnimation { duration: 100 } }
             }

@@ -9,14 +9,14 @@ hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("sh -c 'monitor=$(hyprctl activeworks
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("sh -c 'monitor=$(hyprctl activeworkspace -j | jq -r .monitor); qs ipc call appLauncherPopup-$monitor toggle'"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(s.apps.file_manager.exec))
 hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(s.apps.browser.exec))
-hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("sh -c 'monitor=$(hyprctl activeworkspace -j | jq -r .monitor); qs ipc call settings-$monitor toggle'"))
+hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("sh -c 'monitor=$(hyprctl activeworkspace -j | jq -r .monitor); qs ipc call settingsPopup-$monitor toggle'"))
 hl.bind(mainMod .. " + K", hl.dsp.exec_cmd(s.apps.terminal.exec))
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(s.apps.music_player.exec)) 
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("sh -c 'monitor=$(hyprctl activeworkspace -j | jq -r .monitor); qs ipc call networkPopup-$monitor toggle'"))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("sh -c 'monitor=$(hyprctl activeworkspace -j | jq -r .monitor); qs ipc call todayPopup-$monitor toggle'"))
 hl.bind(mainMod .. " + TAB", hl.dsp.exec_cmd("sh -c 'monitor=$(hyprctl activeworkspace -j | jq -r .monitor); qs ipc call workspacePopup-$monitor toggle'"))
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("sh -c 'monitor=$(hyprctl activeworkspace -j | jq -r .monitor); qs ipc call clipboardPopup-$monitor toggle'"))
-hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("sh -c 'monitor=$(hyprctl activeworkspace -j | jq -r .monitor); qs ipc call wallpaperSelector-$monitor toggle'"))
+hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("sh -c 'monitor=$(hyprctl activeworkspace -j | jq -r .monitor); qs ipc call wallpapersPopup-$monitor toggle'"))
 
 -- Ventanas
 hl.bind(mainMod .. " + C", hl.dsp.window.close())

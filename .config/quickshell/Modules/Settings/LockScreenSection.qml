@@ -58,7 +58,7 @@ Component {
                                 anchors.centerIn: parent
                                 text: "-"
                                 font.pixelSize: 12
-                                color: Theme.color_r_text
+                                color: Theme.accentText("r")
                             }
                             MouseArea {
                                 anchors.fill: parent
@@ -91,7 +91,7 @@ Component {
                                 anchors.centerIn: parent
                                 text: "+"
                                 font.pixelSize: 12
-                                color: Theme.color_b_text
+                                color: Theme.accentText("b")
                             }
                             MouseArea {
                                 anchors.fill: parent
@@ -131,7 +131,7 @@ Component {
                                 anchors.centerIn: parent
                                 text: "-"
                                 font.pixelSize: 12
-                                color: Theme.color_r_text
+                                color: Theme.accentText("r")
                             }
                             MouseArea {
                                 anchors.fill: parent
@@ -164,7 +164,7 @@ Component {
                                 anchors.centerIn: parent
                                 text: "+"
                                 font.pixelSize: 12
-                                color: Theme.color_b_text
+                                color: Theme.accentText("b")
                             }
                             MouseArea {
                                 anchors.fill: parent

@@ -3,7 +3,7 @@
 import Quickshell
 import QtQuick
 import Quickshell.Io
-import "Islands"
+import "./Components"
 import Jozet.System 1.0
 
 ShellRoot {
@@ -15,21 +15,35 @@ ShellRoot {
             SystemManager.lockSession()
         }
     }
+
     Variants {
         model: Quickshell.screens
-        Main { visible: !SystemManager.locked }
+        Main {
+            required property var modelData
+            targetScreen: modelData
+            visible: !SystemManager.locked
+        }
     }
-    Variants {
+
+ /*   Variants {
         model: Quickshell.screens
-        BottomHoverZone { visible: !SystemManager.locked }
+        BottomHoverZone {
+            required property var modelData
+            visible: !SystemManager.locked
+        }
     }
+
     Loader {
         active: SystemManager.locked
         sourceComponent: Component {
-            Variants{ 
+            Variants {
                 model: Quickshell.screens
-                LockScreen{}
+                LockScreen {
+                    required property var modelData
+                    visible: SystemManager.locked
+                }
             }
         }
     }
+    */
 }

@@ -29,7 +29,7 @@ Rectangle {
             Layout.leftMargin: 10
             text: connection.type === "unknown" ? "\uf127" : connection.type === "ethernet" ? "\uf0e8" : "\uf1eb"
             color: indicatorRoot.isUp ? Theme.dark_2 : Theme.light_4
-            font.pixelSize: 16 * scaleFactor
+            font.pixelSize: 16 * Theme.scaleFactor
             opacity: indicatorRoot.isToggling ? 0.5 : 1.0
             Behavior on color { ColorAnimation { duration: 300; easing.type: Easing.InOutQuad } }
             Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.InOutQuad } }

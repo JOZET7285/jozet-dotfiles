@@ -44,14 +44,13 @@ Rectangle {
             height: itemHeight
             color: Theme.color_2
             radius: 8
-            anchors.horizontalCenter: parent.horizontalCenter
 
             RowLayout {
                 anchors.fill: parent
                 anchors.margins: 10
                 spacing: 10
 
-                BasePillSimple {
+                BasePill {
                     icon: modelData.icon
                     onClicked: SystemManager.setApplicationMuted(modelData.pid, !modelData.isMuted)
                 }
@@ -95,7 +94,7 @@ Rectangle {
                             Rectangle {
                                 width: volumeSlider.visualPosition * parent.width
                                 height: parent.height
-                                color: Theme.color_p_text
+                                color: Theme.color_p
                                 radius: 8
                             }
                         }
@@ -106,14 +105,14 @@ Rectangle {
                             implicitWidth: 16
                             implicitHeight: 16
                             radius: 8
-                            color: Theme.color_p_solid
+                            color: Theme.color_p
                         }
                     }
                 }
 
                 Text {
                     text: modelData.volume + "%"
-                    color: Theme.color_p_text
+                    color: Theme.color_p
                     font.pixelSize: 12
                     Layout.preferredWidth: 30
                     Layout.alignment: Qt.AlignRight

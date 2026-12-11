@@ -4,17 +4,18 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import "../Components"
-import "../Modules/Energy"
+import "../Modules/Energy/"
 
-BasePrincipalPopup {
+BasePopup {
     id: energyPopup
-    popupName: "energy"
+
+    popupId: "energy"
 
     popupContent: Component {
         Item {
             id: content
-            width: parent.width
-            height: 200
+            implicitWidth: energyPopup.width
+            implicitHeight: 200
             ColumnLayout {
                 anchors.fill: parent
                 anchors.margins: 10

@@ -8,8 +8,8 @@ import "../../Components"
 
 GridView {
     id: appGrid
-    cellWidth: 105 * scaleFactor
-    cellHeight: 110 * scaleFactor
+    cellWidth: 100 * Theme.scaleFactor
+    cellHeight: 110 * Theme.scaleFactor
     clip: true
     flow: GridView.FlowLeftToRight
 
@@ -64,8 +64,8 @@ GridView {
 
             Image {
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: (parent.width * 0.8) * scaleFactor
-                height: 36 * scaleFactor
+                width: (parent.width * 0.8) * Theme.scaleFactor
+                height: 36 * Theme.scaleFactor
                 source: modelData.icon ? Quickshell.iconPath(modelData.icon) : ""
                 fillMode: Image.PreserveAspectFit
                 asynchronous: true
@@ -83,7 +83,7 @@ GridView {
                 width: parent.width
                 text: modelData.name
                 color: Theme.text_color
-                font.pixelSize: 13 * scaleFactor
+                font.pixelSize: 13 * Theme.scaleFactor
                 wrapMode: Text.WordWrap
                 maximumLineCount: 2
                 horizontalAlignment: Text.AlignHCenter
